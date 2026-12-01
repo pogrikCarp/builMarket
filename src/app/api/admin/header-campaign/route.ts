@@ -7,7 +7,7 @@ import { getHeaderCampaignState } from "@/lib/header-campaign-server";
 export async function GET() {
   const session = await auth();
   if (session?.user?.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  return NextResponse.json(await getHeaderCampaignState(), { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json(await getHeaderCampaignState(true), { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PUT(request: Request) {
@@ -23,7 +23,11 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Выберите файл через загрузку наклейки" }, { status: 400 });
   }
   if (theme === "custom" && !customImage) return NextResponse.json({ error: "Загрузите свою наклейку" }, { status: 400 });
-  const data = { theme, customImage, customTitle: customTitle.trim(), buttonLabel: buttonLabel.trim() };
+  const endsAt = body.endsAt ? new Date(body.endsAt) : null;
+  if (endsAt && !Number.isFinite(endsAt.getTime())) return NextResponse.json({ error: "Укажите корректную дату окончания" }, { status: 400 });
+  const saleEndsAt = body.saleEndsAt ? new Date(body.saleEndsAt) : null;
+  if (saleEndsAt && !Number.isFinite(saleEndsAt.getTime())) return NextResponse.json({ error: "Укажите корректный срок акции" }, { status: 400 });
+  const data = { endsAt, saleEndsAt, theme, customImage, customTitle: customTitle.trim(), buttonLabel: buttonLabel.trim() };
   await prisma.headerCampaign.upsert({ where: { id: "main" }, create: { id: "main", ...data }, update: data });
-  return NextResponse.json(await getHeaderCampaignState());
+  return NextResponse.json(await getHeaderCampaignState(true));
 }

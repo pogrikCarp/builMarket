@@ -13,6 +13,7 @@
 import type { CatalogProduct } from "@prisma/client";
 import { prisma } from "./prisma";
 import { getCatalogPopularity } from "./catalog-popularity";
+import { catalogLabel } from "./catalog-labels";
 import type { StoredProductImage } from "./catalog-images";
 import {
   type MoyskladAssortmentItem,
@@ -78,8 +79,8 @@ function toListItem(row: CatalogListRow): CatalogListItem {
     code: row.code ?? undefined,
     quantity: row.quantity ?? undefined,
     salePrices: row.price != null ? [{ value: row.price }] : undefined,
-    groupLabel: row.groupLabel ?? undefined,
-    subgroupLabel: row.subgroupLabel ?? undefined,
+    groupLabel: row.groupLabel ? catalogLabel(row.groupLabel) : undefined,
+    subgroupLabel: row.subgroupLabel ? catalogLabel(row.subgroupLabel) : undefined,
     galleryThumbnails: thumbs,
     attributes: parseAttributes(row.attributes),
   };
@@ -109,8 +110,8 @@ function toAssortmentItem(row: CatalogProduct): MoyskladAssortmentItem {
       ? {
           meta: { href: "", type: "productfolder" },
           id: row.folderId,
-          name: row.folderName ?? undefined,
-          pathName: row.folderPath ?? undefined,
+          name: row.folderName ? catalogLabel(row.folderName) : undefined,
+          pathName: row.folderPath ? catalogLabel(row.folderPath) : undefined,
         }
       : undefined,
     images: {
@@ -137,8 +138,8 @@ function toFolderRow(
   return {
     meta: { href: normalizeMoyskladHref(folder.href), type: "productfolder" },
     id: folder.id,
-    name: folder.name,
-    pathName: folder.pathName ?? undefined,
+    name: catalogLabel(folder.name),
+    pathName: folder.pathName ? catalogLabel(folder.pathName) : undefined,
     productFolder: folder.parentHref
       ? {
           meta: { href: normalizeMoyskladHref(folder.parentHref) },
@@ -149,9 +150,24 @@ function toFolderRow(
 }
 
 export async function getCatalogFolders(): Promise<MoyskladProductFolderResponse> {
-  const folders = await prisma.catalogFolder.findMany({ orderBy: { name: "asc" } });
-  const nameByHref = new Map(folders.map((folder) => [normalizeMoyskladHref(folder.href), folder.name]));
-  const rows = folders.map((folder) => toFolderRow(folder, nameByHref));
+  const [folders, occupied] = await Promise.all([
+    prisma.catalogFolder.findMany({ orderBy: { name: "asc" } }),
+    prisma.catalogProduct.groupBy({ by: ["folderId"], where: { archived: false, folderId: { not: null } } }),
+  ]);
+  // Keep the full ancestor chain of every occupied folder, even when parents
+  // have no products of their own. Stock zero is NOT an empty category.
+  const byHref = new Map(folders.map(folder => [normalizeMoyskladHref(folder.href), folder]));
+  const byId = new Map(folders.map(folder => [folder.id, folder]));
+  const visible = new Set<string>();
+  for (const { folderId } of occupied) {
+    let folder = folderId ? byId.get(folderId) : undefined;
+    while (folder && !visible.has(folder.id)) {
+      visible.add(folder.id);
+      folder = folder.parentHref ? byHref.get(normalizeMoyskladHref(folder.parentHref)) : undefined;
+    }
+  }
+  const nameByHref = new Map(folders.map((folder) => [normalizeMoyskladHref(folder.href), catalogLabel(folder.name)]));
+  const rows = folders.filter(folder => visible.has(folder.id)).map((folder) => toFolderRow(folder, nameByHref));
   return { rows, meta: { size: rows.length, limit: rows.length, offset: 0 } };
 }
 

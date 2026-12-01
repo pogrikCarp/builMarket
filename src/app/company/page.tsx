@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import CompanyClient from "./CompanyClient";
+import SiteHeader from "@/components/layout/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
@@ -10,5 +12,5 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function CompanyPage() {
-  return <CompanyClient />;
+  return <><SiteHeader /><CompanyClient /><SiteFooter /></>;
 }

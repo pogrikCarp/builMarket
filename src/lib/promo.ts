@@ -7,6 +7,7 @@ export type ResolvedPromoItem = {
   oldPrice: number | null; // в копейках, как salePrices у МойСклад
   discount: number | null; // процент скидки, если есть и цена, и старая цена
   item: MoyskladAssortmentItem;
+  endsAt?: string | null;
 };
 
 /**
@@ -23,7 +24,7 @@ export type ResolvedPromoItem = {
  */
 export async function getResolvedPromoItems(): Promise<ResolvedPromoItem[]> {
   const promoItems = await prisma.promoItem.findMany({
-    where: { active: true },
+    where: { active: true, OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] },
     orderBy: { sortOrder: "asc" },
   });
 
@@ -39,7 +40,7 @@ export async function getResolvedPromoItems(): Promise<ResolvedPromoItem[]> {
     const price = item.salePrices?.[0]?.value;
     const discount =
       oldPrice && price && oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : null;
-    resolved.push({ promoId: promo.id, oldPrice, discount, item });
+    resolved.push({ promoId: promo.id, oldPrice, discount, item, endsAt: promo.endsAt?.toISOString() ?? null });
   }
 
   return resolved;

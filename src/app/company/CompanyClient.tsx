@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import StoreVisitCard from "@/components/StoreVisitCard";
 import { useState } from "react";
 import CallbackModal from "@/components/CallbackModal";
 
@@ -129,6 +130,8 @@ export default function CompanyClient() {
         </div>
       </section>
 
+      <div className="mx-auto max-w-6xl px-6 py-10"><StoreVisitCard /></div>
+
       <section className="py-24">
         <div className="mx-auto max-w-6xl px-6">
           <div className="overflow-hidden rounded-[44px] bg-gradient-to-r from-[#fff0d1] via-[#ffe3ac] to-[#ffd28b] p-[1px] shadow-[0_35px_90px_-45px_rgba(236,170,40,0.5)]">
@@ -142,13 +145,14 @@ export default function CompanyClient() {
                 {CTA_PARAGRAPH}
               </p>
               <div className="mt-10 flex flex-wrap gap-4">
+                <a href="tel:+79160045522" className="inline-flex items-center rounded-full bg-[#286144] px-6 py-3 text-sm font-semibold text-white">Позвонить: +7 916 004-55-22</a>
                 <button
                   type="button"
                   onClick={() => setCallbackOpen(true)}
                   className="inline-flex items-center justify-center rounded-full bg-[#2d1c0d] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-amber-200 transition hover:bg-[#3a2614] animate-fade-up"
                   style={{ animationDelay: "0.34s" }}
                 >
-                  Позвонить ДомСтрой
+                  Заказать обратный звонок
                 </button>
                 <Link
                   href="/"

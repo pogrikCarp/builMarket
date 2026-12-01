@@ -14,7 +14,7 @@ const id = `header-check-${randomUUID()}`;
 const files = [];
 const original = await prisma.headerCampaign.findUnique({ where: { id: "main" } });
 let changed = false;
-const empty = { theme: "none", customImage: null, customTitle: "Сезонные акции", buttonLabel: "" };
+const empty = { theme: "none", customImage: null, customTitle: "Сезонные акции", buttonLabel: "", endsAt: null, saleEndsAt: null };
 const request = (route, options = {}) => fetch(new URL(route, base), options);
 const state = async () => (await request("/api/header-campaign")).json();
 

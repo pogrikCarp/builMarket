@@ -156,6 +156,45 @@ body {
 /* Uploaded artwork already contains its own composition and text. On phones,
    show the whole image at its original ratio, with controls beneath it. */
 .hero-carousel__mobile-links { display: none; }
+/* Finished artwork must never receive a second layer of advertising text. */
+.hero-carousel--artwork :is(.hero-carousel__shade, .hero-carousel__content) { display: none; }
+.hero-carousel--artwork .hero-carousel__viewport { height: auto; aspect-ratio: var(--hero-mobile-aspect, 8 / 3); background: #f6f3ee; }
+.hero-carousel--artwork .hero-carousel__mobile-links { display: block; padding: 14px max(16px, calc((100vw - 1200px) / 2)); background: #fffdf9; }
+.hero-carousel__mobile-links p { margin-bottom: 8px; color: #80725e; font-size: 11px; font-weight: 600; }
+.hero-carousel__mobile-links > div { display: flex; gap: 8px; }
+.hero-carousel__mobile-links a { flex: 1; padding: 10px 16px; border: 1px solid #e4dccd; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 600; }
+.hero-carousel--artwork .hero-carousel__pagination { position: static; min-height: 32px; align-items: center; background: #f6f3ee; }
+.hero-carousel--artwork .hero-carousel__dot { background: #c7c1b7; }
+.hero-carousel--artwork .hero-carousel__dot[aria-current="true"] { background: #b87919; }
+.hero-carousel--seasonal :is(.hero-carousel__shade, .hero-carousel__content) { display: none; }
+.hero-carousel--seasonal .hero-carousel__viewport { height: clamp(460px, 42vw, 600px); background: #f7f8f2; }
+.new-year-hero { position: absolute; inset: 0; overflow: hidden; background: #f7f8f2; }
+.new-year-hero__decoration { object-fit: cover; object-position: right top; opacity: .8; }
+.new-year-hero__inner { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 50px; width: min(1200px, 100%); height: 100%; margin: auto; padding: 40px 32px 55px; }
+.new-year-hero__copy { position: relative; z-index: 1; }
+.new-year-hero__eyebrow { color: #64765d; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .15em; }
+.new-year-hero h2 { margin-top: 20px; color: #244535; font-size: clamp(34px, 4vw, 58px); font-weight: 600; line-height: 1.08; letter-spacing: -.04em; }
+.new-year-hero__description { max-width: 380px; margin-top: 20px; color: #53644c; font-size: 16px; line-height: 1.7; }
+.new-year-hero__cta { display: inline-flex; gap: 22px; align-items: center; margin-top: 28px; padding: 15px 22px; border-radius: 12px; background: #286144; color: white; font-size: 14px; font-weight: 600; }
+.new-year-hero__photo { position: relative; height: 100%; max-height: 420px; width: 100%; overflow: hidden; border: 8px solid #fffaf0; border-radius: 40px 12px 40px 12px; box-shadow: 0 24px 60px rgb(34 61 39 / 18%); transform: rotate(3deg); }
+.hero-carousel--seasonal .hero-carousel__dot { background: #a7b3a1; }
+.hero-carousel--seasonal .hero-carousel__dot[aria-current="true"] { background: #286144; }
+.product-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 16px; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.product-rail__item { flex: 0 0 calc((100% - 28px) / 3); min-width: 190px; scroll-snap-align: start; }
+@media (width < 768px) {
+  .hero-carousel--seasonal .hero-carousel__viewport { height: 540px; }
+  .new-year-hero__inner { grid-template-columns: 1fr; gap: 20px; padding: 30px 24px 48px; }
+  .new-year-hero__decoration { object-position: 70% top; opacity: .3; }
+  .new-year-hero h2 { margin-top: 12px; font-size: 34px; }
+  .new-year-hero__description { margin-top: 12px; font-size: 14px; }
+  .new-year-hero__cta { margin-top: 16px; padding: 12px 18px; }
+  .new-year-hero__photo { height: 210px; width: min(310px, 90%); margin: auto; border-width: 5px; }
+  .product-rail__item { flex-basis: 76%; min-width: 0; }
+}
+@media (width < 360px) {
+  .new-year-hero__inner { padding-inline: 18px; }
+  .new-year-hero h2 { font-size: 30px; }
+}
 @media (width < 640px) {
   .hero-carousel--artwork .hero-carousel__viewport { height: auto; aspect-ratio: var(--hero-mobile-aspect, 8 / 3); background: #f6f3ee; }
   .hero-carousel--artwork :is(.hero-carousel__shade, .hero-carousel__content) { display: none; }
@@ -393,3 +432,17 @@ body {
 .animate-lux-orb {
   animation: luxOrbFloat 18s ease-in-out infinite alternate;
 }
+
+.campaign__action { display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0; max-width: 140px; }
+.campaign__countdown { max-width: 140px; font-size: 9px; font-weight: 600; color: var(--campaign-accent); text-align: center; font-variant-numeric: tabular-nums; }
+
+.hero-carousel--seasonal .hero-carousel__mobile-links { display: block; padding: 14px max(16px, calc((100vw - 1200px) / 2)); background: #f7f8f2; }
+.hero-carousel--seasonal .hero-carousel__pagination { position: static; min-height: 32px; align-items: center; background: #f7f8f2; }
+
+.hero-carousel__autoplay { background: rgb(255 255 255 / 90%); color: #244535; }
+.hero-carousel__pagination { align-items: center; }
+
+.offer-cart > div { gap: 4px; padding: 2px 4px; }
+.offer-cart button { min-height: 36px; }
+.offer-cart > div button { width: 24px; min-width: 24px; }
+.offer-cart input { width: 28px; min-width: 0; height: 36px; }

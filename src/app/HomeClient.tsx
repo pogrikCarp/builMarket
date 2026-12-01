@@ -4,8 +4,6 @@ import Image from "next/image";
 import MediaImage from "@/components/MediaImage";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent as ReactTouchEvent } from "react";
-import ProductFavoriteToggle from "@/components/favorites/ProductFavoriteToggle";
-import ProductCartControl from "@/components/cart/ProductCartControl";
 import CallbackModal from "@/components/CallbackModal";
 import { LOOKBOOKS } from "@/lib/lookbooks";
 import type { BrandSummary } from "@/lib/brand-profiles";
@@ -13,7 +11,11 @@ import { buildFolderTree } from "@/lib/folder-tree";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import type { ResolvedPromoItem } from "@/lib/promo";
-import { getItemGalleryThumbnailUrls } from "@/lib/moysklad-format";
+import StoreVisitCard from "@/components/StoreVisitCard";
+import ProductRail from "@/components/promo/ProductRail";
+import SaleDeadline from "@/components/promo/SaleDeadline";
+import type { MoyskladAssortmentItem } from "@/lib/moysklad";
+import { CubeIcon, WrenchScrewdriverIcon, PaintBrushIcon, BoltIcon, BeakerIcon, HomeModernIcon } from "@heroicons/react/24/outline";
 import { CERTIFICATES, HERO_IMAGES } from "@/lib/default-media";
 
 function formatPrice(value?: number | null) {
@@ -28,6 +30,7 @@ type HomeMedia = {
   title: string;
   image: string | null;
   sortOrder: number;
+  link?: string | null;
 };
 
 const CONTACTS = {
@@ -39,7 +42,7 @@ const CONTACTS = {
 };
 
 const QUICK_LINKS: LinkItem[] = [
-  { label: "Акция дня", href: "/promo" },
+  { label: "Акции и подборки", href: "/promo" },
 ];
 
 const SETS = LOOKBOOKS.map((lookbook) => ({
@@ -48,6 +51,7 @@ const SETS = LOOKBOOKS.map((lookbook) => ({
   accent: lookbook.accent,
   image: lookbook.image,
   imagePosition: lookbook.imagePosition ?? "top",
+  productId: lookbook.moyskladId,
 }));
 
 const BRAND_LINKS: LinkItem[] = [
@@ -55,7 +59,7 @@ const BRAND_LINKS: LinkItem[] = [
   { label: "Все сертификаты", href: "/certificates" },
 ];
 
-const CERT_PLACEHOLDERS = CERTIFICATES.map((item) => ({ ...item, label: `Сертификат №${item.id}` }));
+const CERT_PLACEHOLDERS = CERTIFICATES.map((item) => ({ ...item, label: `${item.title} — ДомСтрой, документ ${item.id}` }));
 
 type HeroSlide = {
   id: number;
@@ -67,38 +71,44 @@ type HeroSlide = {
   // (по тому же индексу). Используется, например, чтобы клик по названию бренда
   // на баннере вёл в каталог с поиском по этому бренду.
   highlightHrefs?: string[];
+  href: string;
 };
 
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: 1,
     brand: "ЭЛЕКТРОИНСТРУМЕНТЫ",
-    caption: "Прямые поставки с Китая",
+    caption: "Прямые поставки из Китая",
     image: HERO_IMAGES[0],
+    href: "/catalog?q=электроинструмент",
     highlights: ["Fengbao", "Edon", "Redbo"],
     // Названия брендов на этом баннере кликабельны - ведут в каталог с поиском по бренду.
-    highlightHrefs: ["/catalog?q=Fengbao", "/catalog?q=Edon", "/catalog?q=Redbo"],
+    highlightHrefs: ["/catalog?q=FBH", "/catalog?q=Edon", "/catalog?q=Redbo"],
   },
   {
     id: 2,
     brand: "ЩЕБЕНЬ И ПЕСОК",
     caption: "Домстрой — прямые поставки с карьера",
     image: HERO_IMAGES[1],
+    href: "/catalog?q=песок",
     highlights: ["Щебень разных фракций", "Карьерный и мытый песок", "Доставка на объект"],
+    highlightHrefs: ["/catalog?q=щебень", "/catalog?q=песок", "/services/dostavka"],
   },
   {
     id: 3,
     brand: "ТЕХНОНИКОЛЬ",
-    caption: "Доставка комплектов под ключ",
+    caption: "Материалы для кровли и изоляции",
     image: HERO_IMAGES[2],
-    highlights: ["Доставим за 24 часа", "Самовывоз со склада", "Онлайн отслеживание"],
+    href: "/catalog?q=Технониколь",
+    highlights: ["Кровля и изоляция", "Самовывоз со склада", "Подбор материалов"],
   },
   {
     id: 4,
     brand: "KNAUF",
-    caption: "Инженерные решения для сантехники",
+    caption: "Материалы для ремонта и отделки",
     image: HERO_IMAGES[3],
-    highlights: ["Водоснабжение", "Отопление", "Монтаж инженерии"],
+    href: "/catalog?q=Knauf",
+    highlights: ["Сухие смеси", "Отделка стен", "Материалы для ремонта"],
   },
 ];
 
@@ -302,8 +312,10 @@ const SectionTitle = ({ title, subtitle, className = "" }: { title: string; subt
 
 const CONTENT_CONTAINER = "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8";
 
-const HeroCarousel = ({ slides }: { slides: typeof HERO_SLIDES }) => {
+const HeroCarousel = ({ slides, saleEndsAt }: { slides: typeof HERO_SLIDES; saleEndsAt?: string | null }) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(true);
+  const [hovered, setHovered] = useState(false);
   const [imageInfo, setImageInfo] = useState<Record<string, { aspectRatio: number; usesDefault: boolean }>>({});
   const [containerWidth, setContainerWidth] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);
@@ -314,14 +326,15 @@ const HeroCarousel = ({ slides }: { slides: typeof HERO_SLIDES }) => {
   const isSwipeRef = useRef(false);
   const activeSlide = slides[activeIndex] ?? slides[0];
   const activeImageInfo = imageInfo[activeSlide.image];
-  const isCustomArtwork = activeSlide.image !== HERO_IMAGES[activeIndex] && !activeImageInfo?.usesDefault;
+  const isSeasonal = activeSlide.image === "/header-themes/new-year-light.webp";
+  const isCustomArtwork = !isSeasonal && activeSlide.image !== HERO_IMAGES[activeIndex] && !activeImageInfo?.usesDefault;
   const linkedHighlights = activeSlide.highlights.flatMap((label, index) => {
     const href = activeSlide.highlightHrefs?.[index];
     return href ? [{ label, href }] : [];
   });
 
-  const goPrev = () => setActiveIndex((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
-  const goNext = () => setActiveIndex((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
+  const goPrev = () => { setPaused(true); setActiveIndex((prev) => (prev === 0 ? slides.length - 1 : prev - 1)); };
+  const goNext = () => { setPaused(true); setActiveIndex((prev) => (prev === slides.length - 1 ? 0 : prev + 1)); };
 
   useEffect(() => {
     const container = containerRef.current;
@@ -334,11 +347,12 @@ const HeroCarousel = ({ slides }: { slides: typeof HERO_SLIDES }) => {
   }, []);
 
   useEffect(() => {
+    if (paused || hovered || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
     }, 7000);
     return () => clearInterval(timer);
-  }, [slides.length, activeIndex]);
+  }, [slides.length, activeIndex, paused, hovered]);
 
   const handleTouchStart = (e: ReactTouchEvent<HTMLDivElement>) => {
     touchStartXRef.current = e.touches[0].clientX;
@@ -374,9 +388,12 @@ const HeroCarousel = ({ slides }: { slides: typeof HERO_SLIDES }) => {
     "absolute top-1/2 z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-sm border border-white/40 bg-black/40 text-white text-lg opacity-0 transition-opacity duration-300 sm:flex sm:group-hover:opacity-100";
 
   return (
-    <section aria-label="Главные предложения" className={`hero-carousel relative w-full overflow-hidden${isCustomArtwork ? " hero-carousel--artwork" : ""}`} style={{ "--hero-mobile-aspect": activeImageInfo?.aspectRatio ?? 8 / 3 } as CSSProperties}>
+    <section aria-label="Главные предложения" className={`hero-carousel relative w-full overflow-hidden${isCustomArtwork ? " hero-carousel--artwork" : ""}${isSeasonal ? " hero-carousel--seasonal" : ""}`} style={{ "--hero-mobile-aspect": activeImageInfo?.aspectRatio ?? 8 / 3 } as CSSProperties}>
       <div
         ref={containerRef}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocusCapture={() => setPaused(true)}
         className="hero-carousel__viewport group relative h-[320px] w-full touch-pan-y select-none overflow-hidden bg-slate-900 sm:h-[420px] md:h-[520px] lg:h-[600px]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
@@ -390,17 +407,29 @@ const HeroCarousel = ({ slides }: { slides: typeof HERO_SLIDES }) => {
           }}
         >
           {slides.map((slide, idx) => (
-            <div key={slide.id} className="relative h-full w-full shrink-0">
-              <MediaImage
+            <div key={slide.id} aria-hidden={idx !== activeIndex} className="relative h-full w-full shrink-0">
+              {slide.image === "/header-themes/new-year-light.webp" ? <div className="new-year-hero">
+                <Image src={slide.image} alt="" fill preload={idx === 0} sizes="100vw" className="new-year-hero__decoration" />
+                <div className="new-year-hero__inner">
+                  <div className="new-year-hero__copy">
+                    <p className="new-year-hero__eyebrow">ДомСтрой · новогодняя подборка</p>
+                    <h2>Подарки для тех,<br />кто любит делать</h2>
+                    <p className="new-year-hero__description">Инструмент и готовые наборы — для больших планов в новом году.</p>
+                    <span className="new-year-hero__cta">Выбрать инструмент <span aria-hidden>→</span></span>
+                    <SaleDeadline endsAt={saleEndsAt} />
+                  </div>
+                  <div className="new-year-hero__photo"><Image src="/card/nabor-4v1.jpg" alt="Набор аккумуляторных инструментов в кейсе — идея новогоднего подарка" fill preload={idx === 0} sizes="(min-width: 768px) 40vw, 75vw" className="object-cover" /></div>
+                </div>
+              </div> : <MediaImage
                 src={slide.image}
                 fallbackSrc={HERO_IMAGES[idx]}
                 alt={slide.brand}
                 fill
-                priority={idx === 0}
-                quality={100}
+                preload={idx === 0}
+                quality={75}
                 sizes="100vw"
                 draggable={false}
-                className={slide.image !== HERO_IMAGES[idx] && !imageInfo[slide.image]?.usesDefault ? "object-contain sm:object-cover" : "object-cover"}
+                className={slide.image !== HERO_IMAGES[idx] && !imageInfo[slide.image]?.usesDefault ? "object-contain" : "object-cover"}
                 onLoad={({ currentTarget: image }) => {
                   if (!image.naturalWidth || !image.naturalHeight) return;
                   const aspectRatio = image.naturalWidth / image.naturalHeight;
@@ -409,7 +438,8 @@ const HeroCarousel = ({ slides }: { slides: typeof HERO_SLIDES }) => {
                 }}
                 onFallback={() => setImageInfo((current) => current[slide.image]?.usesDefault
                   ? current : { ...current, [slide.image]: { aspectRatio: current[slide.image]?.aspectRatio ?? 8 / 3, usesDefault: true } })}
-              />
+              />}
+              <Link href={slide.href} prefetch={false} aria-label={`${slide.brand} — открыть подборку товаров`} tabIndex={idx === activeIndex ? 0 : -1} aria-hidden={idx !== activeIndex} onClick={(event) => { if (isSwipeRef.current) event.preventDefault(); }} className="hero-carousel__slide-link absolute inset-0 z-10 rounded-sm focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-amber-400" />
             </div>
           ))}
         </div>
@@ -422,7 +452,7 @@ const HeroCarousel = ({ slides }: { slides: typeof HERO_SLIDES }) => {
           <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
         </button>
 
-        <div className="hero-carousel__content pointer-events-none absolute inset-0">
+        <div className="hero-carousel__content pointer-events-none absolute inset-0 z-20">
           <div className="mx-auto flex h-full w-full max-w-7xl items-center px-4">
             <div className="flex flex-1 flex-col items-start justify-end pb-8 text-white md:items-center md:justify-center md:pl-[42%] md:text-center md:pb-0 lg:pl-[48%] xl:pl-[52%]">
               <div key={`cap-${activeIndex}`} className="fade-in-up">
@@ -457,16 +487,17 @@ const HeroCarousel = ({ slides }: { slides: typeof HERO_SLIDES }) => {
           </div>
         </div>
       </div>
-      {isCustomArtwork && linkedHighlights.length > 0 && <nav className="hero-carousel__mobile-links" aria-label={activeSlide.brand}>
+      {(isCustomArtwork || isSeasonal) && linkedHighlights.length > 0 && <nav className="hero-carousel__mobile-links" aria-label={activeSlide.brand}>
         <p>{activeSlide.brand}</p>
         <div>{linkedHighlights.map(({ label, href }) => <Link key={href} href={href} prefetch={false}>{label}</Link>)}</div>
       </nav>}
       <div className="hero-carousel__pagination absolute inset-x-0 bottom-6 z-30 flex justify-center gap-2">
+        <button type="button" onClick={() => setPaused(value => !value)} aria-label={paused ? "Возобновить смену баннеров" : "Приостановить смену баннеров"} className="hero-carousel__autoplay h-6 w-6 rounded-full text-xs">{paused ? "▶" : "Ⅱ"}</button>
         {slides.map((slide, idx) => (
           <button
             key={slide.id}
             type="button"
-            onClick={() => setActiveIndex(idx)}
+            onClick={() => { setPaused(true); setActiveIndex(idx); }}
             className={`hero-carousel__dot rounded-full transition-all duration-300 ${
               idx === activeIndex
                 ? "h-3 w-3 bg-white"
@@ -585,33 +616,22 @@ const CertificatesCarousel = ({ cards }: { cards: CertificateCard[] }) => {
   );
 };
 
-export default function HomeClient({ brands }: { brands: BrandSummary[] }) {
+export default function HomeClient({ brands, homeMedia, promoItems, setProducts, popularCategories, winterCategories, heroHrefs, gifts, saleEndsAt }: {
+  saleEndsAt?: string | null;
+  brands: BrandSummary[]; homeMedia: HomeMedia[]; promoItems: ResolvedPromoItem[];
+  setProducts: { id: string; price: number | null; quantity: number | null }[];
+  popularCategories: LinkItem[]; winterCategories: LinkItem[]; heroHrefs: string[]; gifts: MoyskladAssortmentItem[];
+}) {
   const [callbackOpen, setCallbackOpen] = useState(false);
-  const [homeMedia, setHomeMedia] = useState<HomeMedia[]>([]);
-  const [promoItems, setPromoItems] = useState<ResolvedPromoItem[]>([]);
-
-  useEffect(() => {
-    fetch("/api/home-content")
-      .then((response) => (response.ok ? response.json() : { content: [] }))
-      .then((data) => setHomeMedia(data.content ?? []))
-      .catch(() => setHomeMedia([]));
-  }, []);
-
-  useEffect(() => {
-    fetch("/api/promo")
-      .then((response) => (response.ok ? response.json() : { items: [] }))
-      .then((data) => setPromoItems(data.items ?? []))
-      .catch(() => setPromoItems([]));
-  }, []);
-
-  const heroSlides = useMemo(
-    () => HERO_SLIDES.map((slide, index) => ({ ...slide, image: homeMedia.find((item) => item.type === "HERO" && item.sortOrder === index)?.image || slide.image })),
-    [homeMedia]
-  );
-  const sets = useMemo(
-    () => SETS.map((set, index) => ({ ...set, image: homeMedia.find((item) => item.type === "LOOKBOOK" && item.sortOrder === index)?.image || set.image })),
-    [homeMedia]
-  );
+  const heroSlides = useMemo(() => HERO_SLIDES.map((slide, index) => {
+    const override = homeMedia.find(item => item.type === "HERO" && item.sortOrder === index);
+    const safeLink = override?.link?.startsWith("/") && !override.link.startsWith("//") && !/[\\\u0000-\u0020]/.test(override.link) ? override.link : null;
+    return { ...slide, image: override?.image || slide.image, href: safeLink || heroHrefs[index] || slide.href };
+  }), [homeMedia, heroHrefs]);
+  const sets = useMemo(() => SETS.map((set, index) => ({
+    ...set, image: homeMedia.find(item => item.type === "LOOKBOOK" && item.sortOrder === index)?.image || set.image,
+    product: setProducts.find(item => item.id === set.productId),
+  })), [homeMedia, setProducts]);
   const certificates = useMemo(
     () => [
       ...CERT_PLACEHOLDERS.map((certificate, index) => ({
@@ -684,7 +704,7 @@ export default function HomeClient({ brands }: { brands: BrandSummary[] }) {
       </header>
 
       <main className="space-y-12">
-        <HeroCarousel slides={heroSlides} />
+        <HeroCarousel slides={heroSlides} saleEndsAt={saleEndsAt} />
 
         {/* 5 карточек-ссылок под каруселью */}
         <section className="section-surface py-8">
@@ -744,74 +764,54 @@ export default function HomeClient({ brands }: { brands: BrandSummary[] }) {
         </section>
 
 
-        <section className="section-surface py-10">
+        {popularCategories.length > 0 && <section className="section-surface py-8">
           <div className={CONTENT_CONTAINER}>
-            <div className="mb-6 flex flex-col gap-4 text-start lg:flex-row lg:items-end lg:justify-between">
-              <SectionTitle title="Лучшие предложения по акции" subtitle="акции" />
-              <Link href="/catalog?section=promo" prefetch={false} className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-600 transition hover:text-slate-900 sm:tracking-[0.35em]">
-                Весь список товара →
-              </Link>
+            <SectionTitle title="Всё для ваших планов" subtitle="популярные категории" />
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {popularCategories.map((category, index) => {
+                const Icon = [CubeIcon, PaintBrushIcon, WrenchScrewdriverIcon, BeakerIcon, BoltIcon, HomeModernIcon][index % 6];
+                return <Link key={category.href} href={category.href} prefetch={false} className="group rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-amber-400">
+                  <Icon aria-hidden="true" className="mb-4 h-8 w-8 text-amber-600" /><span className="text-sm font-semibold leading-6">{category.label}</span>
+                </Link>;
+              })}
             </div>
-            <div className="grid gap-4 lg:grid-cols-[420px_1fr]">
-              {/* Левое промо-фото */}
-              <a href="#" className="premium-card relative hidden overflow-hidden rounded-2xl lg:block" style={{ minHeight: 480 }}>
-                <Image
-                  src="/rem2.png"
-                  alt="Акция"
-                  fill
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-black/50" />
-                <div className="absolute inset-0 flex items-end p-6">
-                  <p className="text-4xl font-black uppercase leading-tight text-white drop-shadow-lg">
-                    ЛУЧШИЕ<br />ПРЕДЛОЖЕНИЯ<br />ПО АКЦИИ
-                  </p>
-                </div>
-              </a>
-              {/* Правая сетка товаров */}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {promoItems.length === 0 && (
-                  <p className="col-span-full text-sm text-slate-400">Акции скоро появятся</p>
-                )}
-                {promoItems.map(({ promoId, item, oldPrice, discount }) => {
-                  const price = item.salePrices?.[0]?.value;
-                  const galleryUrls = getItemGalleryThumbnailUrls(item);
-                  return (
-                    <Link
-                      key={promoId}
-                      href={`/catalog/${item.id}`}
-                      prefetch={false}
-                      className="premium-card flex flex-col rounded-xl border border-slate-100 bg-white p-3 shadow-sm transition hover:-translate-y-1"
-                    >
-                      <div className="relative">
-                        <ProductFavoriteToggle item={item} imageUrl={galleryUrls[0] ?? null} size="sm" className="absolute right-0 top-0 z-10" />
-                        {discount != null && (
-                          <span className="absolute left-0 top-0 z-10 rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">−{discount}%</span>
-                        )}
-                        <div className="mx-auto h-28 w-full overflow-hidden rounded bg-slate-50">
-                          {galleryUrls[0] ? (
-                            <Image src={galleryUrls[0]} alt={item.name} width={200} height={112} className="h-full w-full object-contain" unoptimized />
-                          ) : (
-                            <div className="h-full w-full bg-white" />
-                          )}
-                        </div>
-                      </div>
-                      <p className="mt-2 flex-1 text-xs font-medium leading-snug text-slate-800 line-clamp-2">{item.name}</p>
-                      {item.quantity != null && <p className="mt-1 text-[11px] text-green-600">● В наличии: {item.quantity}</p>}
-                      <div className="mt-2 flex items-center gap-2 flex-wrap">
-                        {formatPrice(price) && <span className="text-sm font-bold text-slate-900">{formatPrice(price)}</span>}
-                      </div>
-                      {oldPrice != null && <p className="text-[11px] text-slate-400 line-through">{formatPrice(oldPrice)}</p>}
-                      <div className="mt-2">
-                        <ProductCartControl item={item} size="sm" />
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
+          </div>
+        </section>}
+
+        <section className="section-surface py-10" id="offers">
+          <div className={CONTENT_CONTAINER}>
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <SectionTitle title="Предложения по акции" subtitle="выгодные покупки" className="mb-0" />
+              <Link href="/promo" prefetch={false} className="text-sm font-semibold text-amber-700 hover:text-slate-900">Все акции →</Link>
+            </div>
+            <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+              <Link href="/promo?view=gifts" prefetch={false} className="winter-offer relative flex min-h-64 flex-col justify-end overflow-hidden rounded-3xl bg-[#edf2e8] p-7">
+                <Image src="/header-themes/new-year-light.webp" alt="Ёлочные украшения — новогодняя подборка подарков" fill sizes="(min-width: 1024px) 280px, 100vw" className="object-cover object-right-top" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#f7f8f2] via-[#f7f8f2]/90 to-transparent" />
+                <div className="relative"><p className="text-xs font-semibold uppercase tracking-widest text-[#286144]">С заботой о близких</p><h3 className="mt-3 text-3xl font-semibold leading-tight text-[#244535]">Подарок<br />с характером</h3><span className="mt-5 inline-block text-sm font-semibold text-[#286144]">Выбрать по бюджету →</span></div>
+              </Link>
+              {promoItems.length ? <ProductRail items={promoItems.slice(0, 12)} label="Предложения по акции" /> : <p className="py-8 text-slate-500">Сейчас нет активных акций. Посмотрите идеи для подарков в новогодней подборке.</p>}
             </div>
           </div>
         </section>
+
+        {gifts.length > 0 && <section className="section-surface py-10">
+          <div className={CONTENT_CONTAINER}>
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><SectionTitle title="Подарок мастеру" subtitle="новогодняя подборка" className="mb-0" /><Link href="/promo?view=gifts" prefetch={false} className="text-sm font-semibold text-[#286144]">Все идеи для подарков →</Link></div>
+            <div className="mb-5 flex flex-wrap gap-2">{[3000, 5000, 10000].map(budget => <Link key={budget} href={`/promo?view=gifts&budget=${budget}`} prefetch={false} className="rounded-full border border-stone-300 bg-white px-5 py-3 text-sm font-medium hover:border-[#286144]">До {budget.toLocaleString("ru-RU")} ₽</Link>)}</div>
+            <ProductRail items={gifts.map(item => ({ promoId: item.id, item, oldPrice: null, discount: null }))} label="Подарок мастеру" />
+          </div>
+        </section>}
+
+        {winterCategories.length > 0 && <section className="section-surface py-8">
+          <div className={CONTENT_CONTAINER}>
+            <div className="rounded-3xl border border-[#dce6da] bg-[#f2f6ef] p-6 sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#286144]">Зима под контролем</p><h2 className="mt-3 text-2xl font-semibold text-[#244535]">Тепло, свет и порядок на участке</h2>
+              <div className="mt-5 flex flex-wrap gap-3">{winterCategories.map(category => <Link key={category.href} href={category.href} prefetch={false} className="rounded-xl bg-white px-4 py-3 text-sm font-medium text-[#244535] shadow-sm">{category.label} →</Link>)}</div>
+              <Link href="/promo?view=winter" prefetch={false} className="mt-5 inline-block text-sm font-semibold text-[#286144]">Все товары для зимы →</Link>
+            </div>
+          </div>
+        </section>}
 
         <section className="section-surface py-12">
           <div className={CONTENT_CONTAINER}>
@@ -831,19 +831,21 @@ export default function HomeClient({ brands }: { brands: BrandSummary[] }) {
                   href={set.href}
                   className="group premium-card relative overflow-hidden rounded-2xl shadow-[0_20px_45px_rgba(0,0,0,0.18)] transition hover:-translate-y-1"
                   style={{
-                    backgroundImage: `url(${set.image})`,
                     backgroundColor: "#0b0907",
-                    backgroundSize: "120%",
+                    backgroundSize: "cover",
                     backgroundPosition: set.imagePosition,
                     backgroundRepeat: "no-repeat",
                     aspectRatio: "0.72",
                     minHeight: "320px",
                   }}
                 >
+                  <Image src={set.image} alt={`${set.title} — готовый набор электроинструментов`} fill sizes="(min-width:1024px) 25vw,(min-width:480px) 50vw,100vw" className="object-cover" style={{ objectPosition: set.imagePosition }} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent transition group-hover:from-black/65"></div>
                   <div className="absolute inset-0 flex flex-col justify-end p-5 text-white sm:p-7">
-                    <p className="text-[11px] uppercase tracking-[0.3em] text-white/70 sm:text-xs sm:tracking-[0.4em]">{set.accent}</p>
+                    <p className="break-words text-[11px] uppercase tracking-wider text-white/80">{set.accent}</p>
                     <h3 className="mt-2 text-xl font-semibold leading-snug sm:text-2xl">{set.title}</h3>
+                    <p className="mt-3 text-xl font-bold">{set.product?.price && set.product.price > 0 ? formatPrice(set.product.price) : "Цена по запросу"}</p>
+                    <p className="mt-1 text-xs text-white/80">{set.product?.quantity != null ? set.product.quantity > 0 ? "В наличии" : "Нет в наличии" : "Наличие уточняется"}</p>
                   </div>
                 </Link>
               ))}
@@ -870,24 +872,7 @@ export default function HomeClient({ brands }: { brands: BrandSummary[] }) {
                 <span aria-hidden>→</span>
               </Link>
             </div>
-            <div className="flex items-center justify-center">
-              <div className="premium-card w-full max-w-lg rounded-3xl border border-slate-100 bg-gradient-to-br from-amber-50 via-white to-slate-50 p-1 shadow-xl">
-                <div className="relative overflow-hidden rounded-[22px] bg-slate-900/90">
-                  <div className="h-64 w-full bg-gradient-to-br from-rose-500 to-amber-500 opacity-80"></div>
-                  <button
-                    type="button"
-                    className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-amber-500 text-white shadow-lg transition hover:bg-amber-400"
-                    aria-label="Смотреть видео о компании"
-                  >
-                    ▶
-                  </button>
-                  <div className="absolute bottom-6 left-6 text-white">
-                    <p className="text-sm uppercase tracking-[0.4em] text-white/70">ДомСтрой</p>
-                    <p className="text-2xl font-semibold">Стройматериалы по честным ценам</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <StoreVisitCard />
           </div>
         </section>
 

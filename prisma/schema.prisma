@@ -214,6 +214,8 @@ model HeaderCampaign {
   customImage String?
   customTitle String   @default("Сезонные акции")
   buttonLabel String   @default("")
+  endsAt      DateTime?
+  saleEndsAt  DateTime?
   updatedAt   DateTime @updatedAt
 }
 
@@ -226,6 +228,7 @@ model HeaderCampaign {
 model PromoItem {
   id        String   @id @default(cuid())
   productId String   @unique
+  endsAt    DateTime?
   oldPrice  Decimal? @db.Decimal(12, 2)
   sortOrder Int      @default(0)
   active    Boolean  @default(true)

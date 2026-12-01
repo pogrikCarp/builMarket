@@ -14,6 +14,7 @@ type ChangeFrequency = MetadataRoute.Sitemap[number]["changeFrequency"];
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: ChangeFrequency }[] = [
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/catalog", priority: 0.9, changeFrequency: "daily" },
+  { path: "/promo", priority: 0.8, changeFrequency: "daily" },
   { path: "/lookbooks", priority: 0.6, changeFrequency: "weekly" },
   { path: "/brands", priority: 0.5, changeFrequency: "monthly" },
   { path: "/certificates", priority: 0.4, changeFrequency: "monthly" },

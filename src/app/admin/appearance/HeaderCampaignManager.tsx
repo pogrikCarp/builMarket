@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { moscowDateInput, moscowInputIso } from "@/lib/campaign-dates";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import CampaignPreview from "@/components/layout/CampaignPreview";
@@ -33,7 +34,7 @@ export default function HeaderCampaignManager() {
   }, []);
 
   const selectTheme = (theme: HeaderThemeKey) => {
-    setDraft((current) => ({ ...current, theme, buttonLabel: "" }));
+    setDraft((current) => ({ ...current, theme, buttonLabel: "", endsAt: null, saleEndsAt: null }));
     setNotice(null);
   };
 
@@ -138,7 +139,15 @@ export default function HeaderCampaignManager() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900">Кнопка акций</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-500">Ведёт в каталог с акционными товарами. Появляется только вместе с наклейкой и при наличии активных товаров в разделе <Link href="/admin/promo" className="font-semibold text-amber-700 underline">«Акции»</Link>. Если акции отключены или их товары удалены, кнопка скрывается автоматически.</p>
+        <label className="mt-4 block text-sm font-semibold text-slate-700">Скрыть оформление после (московское время)
+          <input type="datetime-local" value={moscowDateInput(draft.endsAt)} disabled={disabled} onChange={event => setDraft(current => ({ ...current, endsAt: moscowInputIso(event.target.value) }))} className="mt-2 block rounded-lg border border-slate-300 px-3 py-2" />
+        </label>
+        <p className="mt-2 text-xs text-slate-500">Дата отключает сезонный декор. Сроки самих скидок задаются отдельно в разделе «Акции».</p>
+        <label className="mt-4 block text-sm font-semibold text-slate-700">Подтверждённое окончание общей акции, МСК (для таймера)
+          <input type="datetime-local" value={moscowDateInput(draft.saleEndsAt)} disabled={disabled} onChange={event => setDraft(current => ({ ...current, saleEndsAt: moscowInputIso(event.target.value) }))} className="mt-2 block rounded-lg border border-slate-300 px-3 py-2" />
+        </label>
+        <p className="mt-2 text-xs text-slate-500">Заполните только после утверждения условий магазина. Без даты таймер не показывается. Это поле не меняет цены и сроки отдельных товаров.</p>
+        <p className="mt-2 text-sm leading-6 text-slate-500">Ведёт на страницу акций с товарами и новогодними подборками. Появляется только вместе с наклейкой и при наличии активных товаров в разделе <Link href="/admin/promo" className="font-semibold text-amber-700 underline">«Акции»</Link>. Если акции отключены или их товары удалены, кнопка скрывается автоматически.</p>
         <label className="mt-4 block text-sm font-semibold text-slate-700">Текст кнопки (необязательно)
           <input value={draft.buttonLabel} onChange={(event) => setDraft((current) => ({ ...current, buttonLabel: event.target.value }))} disabled={disabled} placeholder={selected?.buttonLabel || "Смотреть акции"} maxLength={32} className="mt-2 block w-full rounded-lg border border-slate-300 px-3 py-2 font-normal" />
         </label>

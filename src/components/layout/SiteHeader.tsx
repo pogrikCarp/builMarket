@@ -29,6 +29,9 @@ export default function SiteHeader({ onRequestCallback }: { onRequestCallback?: 
   }, []);
 
   return <>
+    <a href="https://t.me/domstroy_market" target="_blank" rel="noreferrer" title="Telegram магазина — новости и акции" aria-label="Telegram магазина — новости и акции" className="fixed bottom-[calc(20px+env(safe-area-inset-bottom))] right-4 z-40 flex h-12 items-center gap-2 rounded-full bg-[#286144] px-4 text-sm font-semibold text-white shadow-lg transition hover:bg-[#204c36]">
+      <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 3.2 18.2 20c-.2 1.2-.9 1.5-1.9.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1L17.6 6c.4-.4-.1-.6-.6-.2L5.5 13l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6l19-7.3c.9-.3 1.8.2 1.7.6Z" /></svg><span className="hidden sm:inline">Telegram</span>
+    </a>
     <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     <header data-site-header className={`site-header${theme ? " site-header--themed" : ""}`} style={theme ? { "--campaign-accent": theme.accent, "--campaign-color": theme.color, "--campaign-button": theme.buttonColor, "--campaign-button-text": theme.buttonTextColor, backgroundColor: theme.background } as CSSProperties : undefined}>
       <div className="site-header__row">
@@ -45,7 +48,7 @@ export default function SiteHeader({ onRequestCallback }: { onRequestCallback?: 
         <div className="site-header__actions">
           <FavoriteButton hiddenOnMobile className="site-header__action" />
           <CartButton className="site-header__action" />
-          <Link href="/login" className="site-header__action site-header__account" aria-label="Войти"><svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0zM4.501 20.118a7.5 7.5 0 0 1 14.998 0" /></svg></Link>
+          <Link href="/login" className="site-header__action site-header__account" aria-label="Войти в личный кабинет" title="Войти в личный кабинет"><svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0zM4.501 20.118a7.5 7.5 0 0 1 14.998 0" /></svg></Link>
         </div>
       </div>
     </header>

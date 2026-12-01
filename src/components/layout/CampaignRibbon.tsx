@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import SaleDeadline from "@/components/promo/SaleDeadline";
 import Link from "next/link";
 import { resolveHeaderTheme, type HeaderCampaign } from "@/lib/header-campaign";
 
@@ -20,8 +21,8 @@ export default function CampaignRibbon({ campaign, hasPromos, preview = false }:
   if (!theme) return null;
   return <div className="campaign" data-header-campaign={campaign.theme}>
     <CampaignIdentity campaign={campaign} />
-    {hasPromos && (preview
+    {hasPromos && <div className="campaign__action">{(preview
       ? <span className="campaign__button">{theme.buttonLabel}</span>
-      : <Link href="/catalog?section=promo" prefetch={false} className="campaign__button" aria-label={`${theme.buttonLabel} — товары по акции`}>{theme.buttonLabel}</Link>)}
+      : <Link href="/promo" prefetch={false} className="campaign__button" aria-label={`${theme.buttonLabel} — товары по акции`}>{theme.buttonLabel}</Link>)}<SaleDeadline endsAt={campaign.saleEndsAt} compact /></div>}
   </div>;
 }

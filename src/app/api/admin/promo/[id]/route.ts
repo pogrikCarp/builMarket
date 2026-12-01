@@ -14,12 +14,16 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const { id } = await params;
   const body = await request.json();
-  const { oldPrice, sortOrder, active } = body ?? {};
+  const { oldPrice, sortOrder, active, endsAt } = body ?? {};
+
+  const deadline = endsAt ? new Date(endsAt) : null;
+  if (deadline && !Number.isFinite(deadline.getTime())) return NextResponse.json({ error: "Некорректная дата окончания" }, { status: 400 });
 
   try {
     const promoItem = await prisma.promoItem.update({
       where: { id },
       data: {
+        ...(endsAt !== undefined ? { endsAt: deadline } : {}),
         ...(oldPrice !== undefined ? { oldPrice: oldPrice === "" || oldPrice === null ? null : Number(oldPrice) } : {}),
         ...(sortOrder !== undefined ? { sortOrder: Number(sortOrder) } : {}),
         ...(active !== undefined ? { active: Boolean(active) } : {}),

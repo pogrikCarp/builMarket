@@ -18,7 +18,7 @@ type Banner = {
 
 type Slot = { type: MediaType; sortOrder: number; title: string; image?: string };
 const SECTIONS: { type: MediaType; title: string; description: string }[] = [
-  { type: "HERO", title: "Главный баннер", description: "Четыре слайда главного баннера, слева направо. На телефоне загруженное изображение показывается целиком, без стандартных надписей поверх него." },
+  { type: "HERO", title: "Главный баннер", description: "Четыре слайда главного баннера, слева направо. Загруженное изображение показывается целиком на любом экране, без стандартных надписей поверх него. Рекомендуем 1920×720 px; текст и логотипы держите внутри изображения." },
   { type: "LOOKBOOK", title: "Карточки наборов", description: "Четыре карточки наборов на главной странице." },
   { type: "CERTIFICATE", title: "Сертификаты", description: "Сертификаты на главной и странице сертификатов." },
 ];
@@ -42,6 +42,7 @@ export function BannersManager() {
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [pendingFiles, setPendingFiles] = useState<Record<string, File>>({});
   const [error, setError] = useState<string | null>(null);
+  const [linkDrafts, setLinkDrafts] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -61,7 +62,8 @@ export function BannersManager() {
     return () => { mounted = false; };
   }, []);
 
-  const findBanner = (slot: Slot) => banners.find((banner) => banner.type === slot.type && banner.sortOrder === slot.sortOrder);
+  const findBanner = (slot: Slot) => banners.find(banner => banner.type === slot.type && banner.sortOrder === slot.sortOrder && banner.active)
+    ?? banners.find(banner => banner.type === slot.type && banner.sortOrder === slot.sortOrder);
   const clearPending = (key: string) => setPendingFiles((current) => {
     const next = { ...current };
     delete next[key];
@@ -126,6 +128,25 @@ export function BannersManager() {
     }
   };
 
+  const saveLink = async (slot: Slot, link: string) => {
+    if (savingKey) return;
+    if (link && (!link.startsWith("/") || link.startsWith("//") || /[\\\u0000-\u0020]/.test(link))) {
+      setError("Укажите внутреннюю ссылку, например /catalog?folder=…"); return;
+    }
+    const key = `${slot.type}-${slot.sortOrder}`;
+    const existing = findBanner(slot);
+    setSavingKey(key); setError(null); setNotice(null);
+    try {
+      const data = await readResponse(await fetch(existing ? `/api/admin/banners/${existing.id}` : "/api/admin/banners", {
+        method: existing ? "PATCH" : "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(existing ? { link: link || null } : { type: slot.type, title: slot.title, image: slot.image, sortOrder: slot.sortOrder, active: true, link: link || null }),
+      }));
+      setBanners(current => [data.banner, ...current.filter(item => item.id !== data.banner.id)]);
+      setNotice("Ссылка баннера сохранена.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Ошибка сохранения"); }
+    finally { setSavingKey(null); }
+  };
+
   const renderSlot = (slot: Slot) => {
     const banner = findBanner(slot);
     const key = `${slot.type}-${slot.sortOrder}`;
@@ -147,7 +168,15 @@ export function BannersManager() {
               event.target.value = "";
             }} />
         </label>
+        {image === "/header-themes/new-year-light.webp" && <p className="text-xs text-green-700">Встроенный новогодний баннер: зимний фон, текст и изображение набора. Своя загрузка заменит всю композицию.</p>}
         <p className="text-xs text-slate-500">{hasOverride ? "Сохранена замена" : "Используется изображение по умолчанию"}</p>
+        {slot.type === "HERO" && <div className="space-y-2">
+          <label className="block text-xs font-semibold text-slate-700">Ссылка баннера
+            <input value={linkDrafts[key] ?? banner?.link ?? ""} onChange={event => setLinkDrafts(current => ({ ...current, [key]: event.target.value }))} placeholder="Автоматически — раздел каталога" disabled={savingKey !== null} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
+          </label>
+          <button type="button" disabled={savingKey !== null} onClick={() => void saveLink(slot, linkDrafts[key] ?? banner?.link ?? "")} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">Сохранить ссылку</button>
+          <p className="text-xs text-slate-500">Оставьте пустым для автоматического перехода в соответствующий раздел каталога.</p>
+        </div>}
         {pendingFiles[key] && <p className="break-all text-xs text-slate-700">Выбрано: {pendingFiles[key].name}</p>}
         <button type="button" disabled={!pendingFiles[key] || savingKey !== null}
           onClick={() => pendingFiles[key] && saveImage(slot, pendingFiles[key])}

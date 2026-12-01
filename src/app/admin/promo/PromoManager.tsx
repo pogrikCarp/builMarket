@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- Миниатюры в служебном интерфейсе уже подготовлены локальным зеркалом каталога. */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { moscowDateInput, moscowInputIso } from "@/lib/campaign-dates";
 import { buildFolderTree, type FolderLike } from "@/lib/folder-tree";
 
 type Folder = FolderLike & { pathName?: string };
@@ -17,6 +18,7 @@ type PromoItem = {
   productName: string | null;
   productPrice: number | null;
   productMissing: boolean;
+  endsAt: string | null;
 };
 
 type SearchResult = {
@@ -164,7 +166,7 @@ export function PromoManager() {
     }
   };
 
-  const updateItem = async (id: string, patch: Partial<Pick<PromoItem, "oldPrice" | "active" | "sortOrder">>) => {
+  const updateItem = async (id: string, patch: Partial<Pick<PromoItem, "oldPrice" | "active" | "sortOrder" | "endsAt">>) => {
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...patch } : item)));
     try {
       const res = await fetch(`/api/admin/promo/${id}`, {
@@ -192,7 +194,7 @@ export function PromoManager() {
         <p className="mt-2 max-w-2xl text-sm text-slate-500">
           Найдите товар из каталога МойСклад и добавьте его в блок «Акции» на главной и в
           каталоге. Актуальная цена, фото и наличие всегда берутся из МойСклад — здесь нужно
-          только указать предыдущую (зачёркнутую) цену для скидки.
+          только указать предыдущую (зачёркнутую) цену для скидки. Укажите срок окончания по московскому времени — завершившиеся акции скроются автоматически.
         </p>
         {error && <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{error}</p>}
 
@@ -364,6 +366,7 @@ export function PromoManager() {
                   <th className="py-2 pr-3">Текущая цена</th>
                   <th className="py-2 pr-3">Старая цена, ₽</th>
                   <th className="py-2 pr-3">Порядок</th>
+                  <th className="py-2 pr-3">Окончание, МСК</th>
                   <th className="py-2 pr-3">Активна</th>
                   <th className="py-2" />
                 </tr>
@@ -399,6 +402,10 @@ export function PromoManager() {
                         onBlur={(event) => updateItem(item.id, { sortOrder: Number(event.target.value) })}
                         className="w-16 rounded-lg border border-slate-200 px-2 py-1.5 outline-none focus:border-amber-400"
                       />
+                    </td>
+                    <td className="py-3 pr-3">
+                      <input type="datetime-local" aria-label={`Окончание акции: ${item.productName ?? item.productId}`} defaultValue={moscowDateInput(item.endsAt)} onBlur={event => updateItem(item.id, { endsAt: moscowInputIso(event.target.value) })} className="rounded-lg border border-slate-200 px-2 py-1.5" />
+                      {item.endsAt && new Date(item.endsAt) <= new Date() && <p className="mt-1 text-xs text-amber-700">Завершена, скрыта на сайте</p>}
                     </td>
                     <td className="py-3 pr-3">
                       <input

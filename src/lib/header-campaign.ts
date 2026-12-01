@@ -11,6 +11,8 @@ export type HeaderCampaign = {
   customImage: string | null;
   customTitle: string;
   buttonLabel: string;
+  endsAt?: string | null;
+  saleEndsAt?: string | null;
 };
 export type HeaderCampaignState = { campaign: HeaderCampaign; hasPromos: boolean };
 export const EMPTY_HEADER_CAMPAIGN: HeaderCampaign = { theme: "none", customImage: null, customTitle: "Сезонные акции", buttonLabel: "" };
