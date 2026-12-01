@@ -78,6 +78,7 @@ const webhook = load("src/app/api/chat/telegram/route.ts");
 const newsletter = load("src/app/api/newsletter/route.ts");
 const maintenance = load("src/app/api/communications/maintenance/route.ts");
 const admin = load("src/app/api/admin/communications/route.ts");
+const requests = load("src/lib/communications/requests.ts");
 const a = new Map(), b = new Map();
 const make = (path, body, extra = {}) => new Request(`http://localhost:3100${path}`, { method: "POST", headers: { "content-type": "application/json", origin: "http://localhost:3100", "x-real-ip": key, ...extra }, body: JSON.stringify(body) });
 const inContext = (jar, action, role) => context.run({ jar, role }, action);
@@ -86,6 +87,12 @@ const send = (jar, text, id = randomUUID()) => inContext(jar, () => chat.POST(ma
 const update = (original, text, update_id = 1234, chatId = -123456, operator = 444) => webhook.POST(make("/api/chat/telegram", { update_id, message: { chat: { id: chatId }, from: { id: operator }, text, reply_to_message: { message_id: original } } }, { "x-telegram-bot-api-secret-token": "x".repeat(32) }));
 
 try {
+  assert(requests.sameOrigin(new Request("http://localhost:3100/api/newsletter", { headers: { origin: "http://127.0.0.1:3100", host: "127.0.0.1:3100" } })), "Next internal hostname differs from browser Host");
+  assert(!requests.sameOrigin(new Request("http://localhost:3100/api/newsletter", { headers: { origin: "http://other.invalid", host: "127.0.0.1:3100" } })));
+  const nodeEnv = process.env.NODE_ENV; process.env.NODE_ENV = "production";
+  assert(requests.secureChatCookie(new Request("http://localhost:4001/api/chat", { headers: { host: "marketdomstroy.ru" } })), "secure production cookie behind TLS proxy");
+  assert(!requests.secureChatCookie(new Request("http://localhost:3100/api/chat", { headers: { host: "127.0.0.1:3100" } })));
+  if (nodeEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = nodeEnv;
   assert.equal((await chat.POST(make("/api/chat", { id: randomUUID(), text: "hello", consent: true }, { origin: "https://other.invalid" }))).status, 403);
   assert.equal((await chat.POST(make("/api/chat", { id: randomUUID(), text: "hello" }))).status, 400);
   assert.equal((await chat.POST(make("/api/chat", { id: randomUUID(), text: "x".repeat(2001), consent: true }))).status, 400);

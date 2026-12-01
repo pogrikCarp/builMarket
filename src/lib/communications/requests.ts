@@ -10,7 +10,19 @@ export function secretMatches(actual: string | null, expected: string | undefine
 
 export function sameOrigin(request: Request) {
   if (request.headers.get("sec-fetch-site") === "cross-site") return false;
-  return [new URL(request.url).origin, new URL(SITE_URL).origin].includes(request.headers.get("origin") ?? "");
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  const url = new URL(request.url);
+  if ([url.origin, new URL(SITE_URL).origin].includes(origin)) return true;
+  // Next can expose its internal hostname in request.url. The Host header is
+  // the browser-facing authority (and cannot be overridden by browser JS).
+  try { return origin === new URL(`${url.protocol}//${request.headers.get("host")}`).origin; }
+  catch { return false; }
+}
+
+export function secureChatCookie(request: Request) {
+  const host = request.headers.get("host")?.replace(/:\d+$/, "") ?? new URL(request.url).hostname;
+  return process.env.NODE_ENV === "production" && !["localhost", "127.0.0.1", "[::1]"].includes(host);
 }
 
 export async function readSmallJson(request: Request, maximumBytes = 8192) {

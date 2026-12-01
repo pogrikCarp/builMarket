@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { chatConfigured } from "@/lib/communications/config";
-import { rateLimited, readSmallJson, sameOrigin } from "@/lib/communications/requests";
+import { rateLimited, readSmallJson, sameOrigin, secureChatCookie } from "@/lib/communications/requests";
 import { deliverSupportMessage } from "@/lib/communications/telegram";
 
 const COOKIE = "domstroy_support";
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     if (!conversation) {
       const token = randomBytes(32).toString("hex");
       conversation = await prisma.supportConversation.create({ data: { tokenHash: hash(token) } });
-      (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "strict", secure: new URL(request.url).protocol === "https:", path: "/", maxAge: 90 * 86400 });
+      (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "strict", secure: secureChatCookie(request), path: "/", maxAge: 90 * 86400 });
     }
     const existing = await prisma.supportMessage.findUnique({ where: { id } });
     if (existing && (existing.conversationId !== conversation.id || existing.text !== text || existing.sender !== "CUSTOMER")) return NextResponse.json({ error: "Не удалось отправить сообщение. Обновите страницу." }, { status: 409 });
