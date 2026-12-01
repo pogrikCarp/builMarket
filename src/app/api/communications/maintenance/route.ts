@@ -11,9 +11,11 @@ export async function POST(request: Request) {
   await prisma.supportConversation.deleteMany({ where: { updatedAt: { lt: new Date(now.getTime() - 90 * 86400000) } } });
   await prisma.newsletterConsent.deleteMany({ where: { requestedAt: { lt: new Date(now.getTime() - 3 * 365 * 86400000) } } });
   let delivered = 0;
-  if (chatConfigured()) {
+  if (await chatConfigured()) {
     const pending = await prisma.supportMessage.findMany({ where: { sender: "CUSTOMER", deliveredAt: null }, orderBy: { createdAt: "asc" }, take: 3, select: { id: true } });
+    const started = Date.now();
     for (const message of pending) {
+      if (Date.now() - started > 30000) break;
       try { await deliverSupportMessage(message.id); delivered++; } catch { break; }
     }
   }

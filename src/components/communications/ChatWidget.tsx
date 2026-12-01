@@ -52,7 +52,7 @@ export default function ChatWidget({ preview = false }: { preview?: boolean }) {
     setPending(true); setError("");
     sendId.current ??= crypto.randomUUID();
     try {
-      const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: sendId.current, text: text.trim(), consent, website: "" }), signal: AbortSignal.timeout(45000) });
+      const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: sendId.current, text: text.trim(), consent, website: "" }), signal: AbortSignal.timeout(90000) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       setMessages(data.messages ?? []); setText(""); sendId.current = null;
@@ -89,6 +89,6 @@ export default function ChatWidget({ preview = false }: { preview?: boolean }) {
         {preview && <p className="mt-2 text-xs text-slate-500">Демонстрация — сообщения не отправляются.</p>}
       </form>
     </div>}
-    {!preview && <button ref={trigger} type="button" onClick={() => setOpen(value => !value)} aria-label={open ? "Закрыть чат с магазином" : "Открыть чат с магазином"} aria-expanded={open} className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#286144] px-4 text-sm font-medium text-white shadow-lg transition hover:bg-[#204d36] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#286144]"><ChatBubbleOvalLeftEllipsisIcon className="h-6 w-6" strokeWidth={1.5} /><span className="hidden sm:inline">Напишите нам</span></button>}
+    {!preview && <button ref={trigger} type="button" onClick={() => setOpen(value => !value)} aria-label={open ? "Закрыть чат с магазином" : "Открыть чат с магазином"} aria-expanded={open} className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#286144] px-4 text-sm font-medium text-white shadow-lg transition hover:bg-[#204d36] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#286144]"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-5 w-5 shrink-0"><path d="M21.5 3.2 18.2 20c-.2 1.2-.9 1.5-1.9.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1L17.6 6c.4-.4-.1-.6-.6-.2L5.5 13l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6l19-7.3c.9-.3 1.8.2 1.7.6Z" /></svg><span>Напишите нам</span></button>}
   </div>;
 }

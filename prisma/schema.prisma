@@ -387,6 +387,29 @@ model SupportConversation {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   messages  SupportMessage[]
+  topics    SupportTelegramTopic[]
+}
+
+model SupportTelegramSettings {
+  id                    String   @id @default("main")
+  encryptedCredentials  String   @db.Text
+  chatId                String
+  useTopics             Boolean  @default(true)
+  enabled               Boolean  @default(false)
+  botUsername           String?
+  verifiedAt            DateTime?
+  updatedAt             DateTime @updatedAt
+}
+
+model SupportTelegramTopic {
+  conversationId String
+  telegramScope  String
+  threadId       Int
+  createdAt      DateTime @default(now())
+  conversation   SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, telegramScope])
+  @@unique([telegramScope, threadId])
 }
 
 model SupportMessage {

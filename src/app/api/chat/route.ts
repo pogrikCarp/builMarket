@@ -23,7 +23,7 @@ async function messages(conversationId?: string) {
 export async function GET(request: Request) {
   if (request.headers.get("sec-fetch-site") === "cross-site") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const conversation = await findConversation();
-  return NextResponse.json({ ready: chatConfigured(), messages: await messages(conversation?.id) }, { headers: { "Cache-Control": "no-store, private" } });
+  return NextResponse.json({ ready: await chatConfigured(), messages: await messages(conversation?.id) }, { headers: { "Cache-Control": "no-store, private" } });
 }
 
 export async function POST(request: Request) {
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   const text = typeof body.text === "string" ? body.text.trim() : "";
   const id = typeof body.id === "string" ? body.id : "";
   if (!text || text.length > 2000 || !/^[\da-f-]{36}$/i.test(id)) return NextResponse.json({ error: "Напишите сообщение до 2000 символов" }, { status: 400 });
-  if (!chatConfigured()) return NextResponse.json({ error: "Чат пока подключается. Позвоните нам: +7 916 004-55-22." }, { status: 503 });
+  if (!await chatConfigured()) return NextResponse.json({ error: "Чат пока подключается. Позвоните нам: +7 916 004-55-22." }, { status: 503 });
 
   try {
     if (await rateLimited(request, "chat-send", 12, 60000)) return NextResponse.json({ error: "Слишком много сообщений. Подождите минуту." }, { status: 429 });
