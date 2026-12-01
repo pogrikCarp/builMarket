@@ -1,3 +1,4 @@
+import ArrowIcon from "@/components/ArrowIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/layout/SiteHeader";
@@ -7,6 +8,7 @@ import { offerItem } from "@/lib/offer-item";
 import { getResolvedPromoItems } from "@/lib/promo";
 import { getSeasonalProducts } from "@/lib/seasonal-products";
 import { buildMetadata } from "@/lib/seo";
+import NewsletterForm from "@/components/communications/NewsletterForm";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildMetadata({
@@ -31,13 +33,10 @@ export default async function PromoPage({ searchParams }: { searchParams: Promis
       <nav aria-label="Подборки" className="my-5 flex gap-2 overflow-x-auto pb-2">{[{ value: "offers", label: "Все акции", href: "/promo" }, { value: "gifts", label: "Идеи для подарков", href: "/promo?view=gifts" }, { value: "winter", label: "Товары для зимы", href: "/promo?view=winter" }].map(tab => <Link key={tab.value} href={tab.href} prefetch={false} aria-current={view === tab.value ? "page" : undefined} className={`shrink-0 rounded-xl border px-4 py-3 text-sm font-semibold ${view === tab.value ? "border-[#286144] bg-[#286144] text-white" : "border-stone-200 bg-white"}`}>{tab.label}</Link>)}</nav>
       {view === "gifts" && <nav aria-label="Бюджет подарка" className="mb-7 flex flex-wrap gap-2">{[undefined, 3000, 5000, 10000].map(value => <Link key={value ?? "any"} href={`/promo?view=gifts${value ? `&budget=${value}` : ""}`} aria-current={budget === value ? "page" : undefined} className={`rounded-full border px-4 py-2 text-sm ${budget === value ? "border-[#286144] bg-green-50 text-[#286144]" : "border-stone-200 bg-white"}`}>{value ? `До ${value.toLocaleString("ru-RU")} ₽` : "Любой бюджет"}</Link>)}</nav>}
       <p className="mb-5 text-sm text-slate-500">В подборке: {offers.length}</p>
-      {offers.length ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{offers.map(({ promoId, ...props }) => <ProductOfferCard key={promoId} {...props} item={offerItem(props.item)} />)}</div> : <div className="rounded-2xl border border-stone-200 bg-white p-8"><p>Пока нет товаров для выбранных условий.</p><Link href="/promo?view=gifts" className="mt-4 inline-block font-semibold text-[#286144]">Посмотреть другие идеи для подарков →</Link></div>}
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-[#edf2e8] p-6 sm:p-8">
-        <div><h2 className="text-xl font-semibold text-[#244535]">Хотите следить за новостями магазина?</h2><p className="mt-2 text-sm text-slate-600">Наши публикации — в Telegram. По вопросам заказа: <a href="tel:+79160045522" className="font-medium">+7 916 004-55-22</a>.</p></div>
-        <a href="https://t.me/domstroy_market" target="_blank" rel="noreferrer" className="rounded-xl bg-[#286144] px-5 py-3 text-sm font-semibold text-white">Открыть Telegram</a>
-      </div>
+      {offers.length ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{offers.map(({ promoId, ...props }) => <ProductOfferCard key={promoId} {...props} item={offerItem(props.item)} />)}</div> : <div className="rounded-2xl border border-stone-200 bg-white p-8"><p>Пока нет товаров для выбранных условий.</p><Link href="/promo?view=gifts" className="mt-4 inline-block font-semibold text-[#286144]">Посмотреть другие идеи для подарков <ArrowIcon /></Link></div>}
+      <NewsletterForm />
       <p className="mt-7 max-w-3xl text-xs leading-6 text-slate-500">Скидка указана только при наличии предыдущей цены. Сроки предложений отображаются на карточках, если магазин их указал. Для предложений без даты уточняйте сроки и условия при оформлении заказа.</p>
-      <Link href="/catalog?section=promo" prefetch={false} className="mt-8 inline-block text-sm font-semibold text-amber-700">Открыть акции с фильтрами в каталоге →</Link>
+      <Link href="/catalog?section=promo" prefetch={false} className="mt-8 inline-block text-sm font-semibold text-amber-700">Открыть акции с фильтрами в каталоге <ArrowIcon /></Link>
     </main>
     <SiteFooter />
   </div>;

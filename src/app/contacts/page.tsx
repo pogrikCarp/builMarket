@@ -1,3 +1,4 @@
+import ArrowIcon from "@/components/ArrowIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
@@ -31,7 +32,7 @@ export default function ContactsPage() {
           <div className="absolute inset-0 -z-10 bg-gradient-to-br from-[#fff7e8] via-white to-[#f4ead9]" />
           <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
             <Link href="/" className="text-xs font-semibold uppercase tracking-[0.45em] text-amber-600 transition hover:text-amber-700">
-              ← ДомСтрой
+              <ArrowIcon className="mr-1 inline-block h-4 w-4 shrink-0 rotate-180 align-middle" /> ДомСтрой
             </Link>
             <div className="mt-8">
               <p className="text-sm font-semibold uppercase tracking-[0.35em] text-amber-600">Контактная информация</p>
@@ -55,10 +56,10 @@ export default function ContactsPage() {
               </p>
               <div className="mt-5 flex flex-col gap-1.5">
                 <a href="mailto:info@marketdomstroy.ru" className="inline-flex text-sm font-semibold text-amber-700 transition hover:text-amber-800">
-                  info@marketdomstroy.ru →
+                  info@marketdomstroy.ru <ArrowIcon />
                 </a>
                 <a href="mailto:domstroy.dmd@mail.ru" className="inline-flex text-sm font-semibold text-amber-600/80 transition hover:text-amber-800">
-                  domstroy.dmd@mail.ru →
+                  domstroy.dmd@mail.ru <ArrowIcon />
                 </a>
               </div>
             </article>
@@ -171,7 +172,7 @@ export default function ContactsPage() {
                   className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-amber-600 sm:w-auto"
                 >
                   Проложить маршрут в Яндекс Навигаторе
-                  <span aria-hidden>→</span>
+                  <span aria-hidden><ArrowIcon /></span>
                 </a>
               </div>
 

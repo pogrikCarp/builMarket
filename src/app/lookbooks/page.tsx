@@ -1,3 +1,4 @@
+import ArrowIcon from "@/components/ArrowIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
@@ -25,7 +26,7 @@ export default function LookbooksPage() {
           <div className="absolute inset-0 -z-10 bg-gradient-to-br from-[#fff7e8] via-white to-[#f7f1e6]" />
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
             <Link href="/" className="text-xs font-semibold uppercase tracking-[0.45em] text-amber-500">
-              ← ДомСтрой
+              <ArrowIcon className="mr-1 inline-block h-4 w-4 shrink-0 rotate-180 align-middle" /> ДомСтрой
             </Link>
             <p className="mt-8 text-sm uppercase tracking-[0.35em] text-amber-600">готовые наборы электроинструментов</p>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl md:text-5xl">Готовые наборы электроинструментов</h1>

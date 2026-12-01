@@ -7,6 +7,7 @@ const SECTIONS = [
   { label: "Баннеры и акции", href: "/admin/banners", description: "Промо-блоки на сайте" },
   { label: "Оформление шапки", href: "/admin/appearance", description: "Тематические наклейки и кнопка акций" },
   { label: "Страницы", href: "/admin/pages", description: "Статичные страницы" },
+  { label: "Рассылка и чат", href: "/admin/communications", description: "Подключение Unisender и Telegram, предпросмотр" },
   { label: "SEO / Редиректы", href: "/admin/seo", description: "301/302 переадресации" },
 ];
 

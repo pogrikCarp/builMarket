@@ -11,6 +11,7 @@ const LINKS = [
   { label: "Бренды", href: "/admin/brands" },
   { label: "Оформление шапки", href: "/admin/appearance" },
   { label: "Акции", href: "/admin/promo" },
+  { label: "Рассылка и чат", href: "/admin/communications" },
   { label: "Страницы", href: "/admin/pages" },
   { label: "SEO / Редиректы", href: "/admin/seo" },
 ];

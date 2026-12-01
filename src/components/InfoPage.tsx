@@ -1,3 +1,4 @@
+import ArrowIcon from "@/components/ArrowIcon";
 import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -27,7 +28,7 @@ export default function InfoPage({
           <div className="absolute inset-0 -z-10 bg-gradient-to-br from-[#fff7e8] via-white to-[#f7f1e6]" />
           <div className="mx-auto max-w-4xl px-6 py-20">
             <Link href={backHref} className="text-xs font-semibold uppercase tracking-[0.45em] text-amber-500">
-              ← ДомСтрой
+              <ArrowIcon className="mr-1 inline-block h-4 w-4 shrink-0 rotate-180 align-middle" /> ДомСтрой
             </Link>
             {subtitle && (
               <p className="mt-8 text-sm uppercase tracking-[0.35em] text-amber-600">{subtitle}</p>
@@ -65,7 +66,7 @@ export default function InfoPage({
               className="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-amber-600 transition hover:text-amber-700"
             >
               Вернуться на главную
-              <span aria-hidden>→</span>
+              <span aria-hidden><ArrowIcon /></span>
             </Link>
           </div>
         </section>

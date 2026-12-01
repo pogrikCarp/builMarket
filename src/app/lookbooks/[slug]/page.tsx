@@ -1,3 +1,4 @@
+import ArrowIcon from "@/components/ArrowIcon";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -91,7 +92,7 @@ export default async function LookbookPage({ params }: { params: Promise<{ slug:
           <div className="absolute inset-0 -z-10 bg-gradient-to-br from-[#fff7e8] via-white to-[#f7f1e6]" />
           <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-20">
             <Link href="/lookbooks" className="text-xs font-semibold uppercase tracking-[0.45em] text-amber-500">
-              ← Все наборы электроинструментов
+              <ArrowIcon className="mr-1 inline-block h-4 w-4 shrink-0 rotate-180 align-middle" /> Все наборы электроинструментов
             </Link>
             <p className="mt-8 text-sm uppercase tracking-[0.35em] text-amber-600">{lookbook.platform}</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">{lookbook.title}</h1>
@@ -218,7 +219,7 @@ export default async function LookbookPage({ params }: { params: Promise<{ slug:
                   соответствии с законом «О защите прав потребителей».
                 </p>
                 <Link href="/help/warranty" prefetch={false} className="mt-3 inline-block text-sm font-semibold text-amber-600 hover:text-amber-700">
-                  Подробнее об условиях гарантии →
+                  Подробнее об условиях гарантии <ArrowIcon />
                 </Link>
               </div>
             </div>
@@ -263,7 +264,7 @@ export default async function LookbookPage({ params }: { params: Promise<{ slug:
                         <td className="px-4 py-3 text-right">
                           {!isCurrent && (
                             <Link href={`/lookbooks/${row.lookbook.slug}`} prefetch={false} className="text-xs font-semibold uppercase text-amber-600 hover:text-amber-700">
-                              Открыть →
+                              Открыть <ArrowIcon />
                             </Link>
                           )}
                         </td>
@@ -281,7 +282,7 @@ export default async function LookbookPage({ params }: { params: Promise<{ slug:
                 className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-amber-100 transition hover:bg-amber-500"
               >
                 Смотреть весь каталог электроинструмента
-                <span aria-hidden>→</span>
+                <span aria-hidden><ArrowIcon /></span>
               </Link>
             </div>
           </div>

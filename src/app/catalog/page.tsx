@@ -1,3 +1,4 @@
+import ArrowIcon from "@/components/ArrowIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -160,7 +161,7 @@ export default async function CatalogPage({
           <h2 className="text-xl font-semibold">{selectedFolder.name} в Домодедово</h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">В каталоге ДомСтрой можно сравнить цены и характеристики товаров раздела «{selectedFolder.name}», проверить наличие и оформить заказ. Описание и комплектация указаны в карточке каждого товара.</p>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">Самовывоз: Московская область, городской округ Домодедово, деревня Кутузово, Верхняя улица, 15/1. Магазин работает ежедневно с 10:00 до 18:00. Стоимость и время доставки рассчитываются по адресу и составу заказа.</p>
-          <Link href="/contacts" className="mt-4 inline-block text-sm font-semibold text-amber-700">Контакты и маршрут →</Link>
+          <Link href="/contacts" className="mt-4 inline-block text-sm font-semibold text-amber-700">Контакты и маршрут <ArrowIcon /></Link>
         </section>}
       </main>
     </div>

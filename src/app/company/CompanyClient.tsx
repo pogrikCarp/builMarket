@@ -1,5 +1,6 @@
 "use client";
 
+import ArrowIcon from "@/components/ArrowIcon";
 import Link from "next/link";
 import StoreVisitCard from "@/components/StoreVisitCard";
 import { useState } from "react";
@@ -65,7 +66,7 @@ export default function CompanyClient() {
             className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.45em] text-amber-500 transition hover:text-amber-600 animate-fade-up"
             style={{ animationDelay: "0.05s" }}
           >
-            <span className="text-base">←</span> на главную
+            <span className="text-base"><ArrowIcon className="mr-1 inline-block h-4 w-4 shrink-0 rotate-180 align-middle" /></span> на главную
           </Link>
           <h1
             className="mt-10 max-w-4xl text-4xl font-semibold leading-tight text-slate-900 md:text-5xl lg:text-6xl animate-fade-up"

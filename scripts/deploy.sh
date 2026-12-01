@@ -568,6 +568,9 @@ ensure_postgres
 ensure_mtu_workaround
 ensure_nginx
 ensure_ssl
+if ! bash "$RELEASE_DIR/scripts/install-communications.sh"; then
+  log "Не удалось подготовить Tor/таймер сообщений. Проверьте раздел Рассылка и чат; основной сайт продолжает работать."
+fi
 deploy_release
 ensure_admin_user
 install_catalog_sync_jobs

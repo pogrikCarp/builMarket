@@ -1,3 +1,4 @@
+import ArrowIcon from "@/components/ArrowIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
@@ -13,7 +14,7 @@ export default function PrivacyPage() {
     <main className="min-h-screen bg-[#f6f3ee] px-6 py-16 text-slate-900">
       <div className="mx-auto max-w-5xl rounded-[36px] bg-white/90 p-8 shadow-sm md:p-12">
         <Link href="/" className="text-xs font-semibold uppercase tracking-[0.4em] text-amber-600">
-          ← ДомСтрой
+          <ArrowIcon className="mr-1 inline-block h-4 w-4 shrink-0 rotate-180 align-middle" /> ДомСтрой
         </Link>
         <h1 className="mt-8 text-4xl font-semibold tracking-tight">Политика конфиденциальности</h1>
         <p className="mt-3 text-sm font-semibold uppercase tracking-[0.25em] text-slate-500">
@@ -63,6 +64,14 @@ export default function PrivacyPage() {
               <li>Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных».</li>
               <li>Устава компании / Договора оферты (в части исполнения обязательств).</li>
             </ul>
+          </section>
+
+          <section id="communications" className="scroll-mt-8">
+            <h2 className="text-2xl font-semibold text-slate-900">Рассылка и обращения в чат</h2>
+            <p className="mt-4">Подписка на рекламные письма добровольна и не связана с оформлением заказа. При отдельном согласии email передаётся сервису Unisender для отправки письма подтверждения и последующей рассылки акций. Рассылка начинается после подтверждения адреса. Отказаться от писем можно по ссылке отписки в каждом письме; отозвать согласие на обработку email — по адресу info@marketdomstroy.ru.</p>
+            <p>На сайте сохраняются email, дата запроса и версия согласия, но не отметка о подтверждении адреса: подтверждением и отпиской управляет Unisender. Запись согласия хранится до отзыва, но не дольше трёх лет с последнего запроса.</p>
+            <p>Сообщения из онлайн-чата сохраняются на сервере сайта и передаются менеджеру через Telegram для ответа на обращение. В Telegram отправляются текст и технический номер диалога. Ответ менеджера возвращается в тот же чат на сайте. Не указывайте пароли, банковские реквизиты и другие чувствительные сведения.</p>
+            <p>Для доступа к своему диалогу браузер хранит защищённый технический cookie до 90 дней; история удаляется после 90 дней бездействия. У других посетителей нет доступа к переписке. Для удаления истории раньше этого срока обратитесь по адресу info@marketdomstroy.ru.</p>
           </section>
 
           <section>

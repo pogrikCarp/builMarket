@@ -1,5 +1,6 @@
 "use client";
 
+import ArrowIcon from "@/components/ArrowIcon";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -213,7 +214,7 @@ export default function SearchOverlay({ open, onClose, initialQuery = "" }: Prop
                 onClick={goToFullResults}
                 className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 py-2.5 text-sm font-semibold text-amber-700 transition hover:bg-amber-100"
               >
-                Показать все результаты в каталоге →
+                Показать все результаты в каталоге <ArrowIcon />
               </button>
             </>
           ) : (
@@ -264,7 +265,7 @@ export default function SearchOverlay({ open, onClose, initialQuery = "" }: Prop
                     prefetch={false}
                     className="mt-1 flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-amber-600 transition hover:bg-amber-50"
                   >
-                    Весь каталог →
+                    Весь каталог <ArrowIcon />
                   </Link>
                 </div>
               </div>

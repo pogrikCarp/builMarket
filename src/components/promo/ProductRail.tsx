@@ -1,5 +1,6 @@
 "use client";
 
+import ArrowIcon from "@/components/ArrowIcon";
 import { useRef } from "react";
 import ProductOfferCard from "./ProductOfferCard";
 import type { ResolvedPromoItem } from "@/lib/promo";
@@ -11,8 +12,8 @@ export default function ProductRail({ items, label }: { items: ResolvedPromoItem
     <div className="mb-3 flex items-center justify-between gap-3 text-xs text-slate-500">
       <span>Листайте подборку</span>
       <div className="flex gap-2">
-        <button type="button" aria-label={`Назад: ${label}`} onClick={() => move(-1)} className="h-10 w-10 rounded-full border border-stone-200 bg-white text-lg text-slate-800">←</button>
-        <button type="button" aria-label={`Далее: ${label}`} onClick={() => move(1)} className="h-10 w-10 rounded-full border border-stone-200 bg-white text-lg text-slate-800">→</button>
+        <button type="button" aria-label={`Назад: ${label}`} onClick={() => move(-1)} className="h-10 w-10 rounded-full border border-stone-200 bg-white text-lg text-slate-800"><ArrowIcon className="mr-1 inline-block h-4 w-4 shrink-0 rotate-180 align-middle" /></button>
+        <button type="button" aria-label={`Далее: ${label}`} onClick={() => move(1)} className="h-10 w-10 rounded-full border border-stone-200 bg-white text-lg text-slate-800"><ArrowIcon /></button>
       </div>
     </div>
     <div ref={track} role="region" aria-label={label} tabIndex={0} className="product-rail">

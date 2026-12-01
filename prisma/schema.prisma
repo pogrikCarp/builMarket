@@ -371,3 +371,45 @@ model Redirect {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// Изолированные данные форм связи; каталог и заказы не изменяются.
+model NewsletterConsent {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  consentVersion String
+  requestedAt    DateTime @default(now())
+  submittedAt    DateTime?
+}
+
+model SupportConversation {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages  SupportMessage[]
+}
+
+model SupportMessage {
+  id                String   @id @default(cuid())
+  conversationId    String
+  sender            String // CUSTOMER | OPERATOR
+  text              String   @db.Text
+  telegramScope     String?
+  telegramMessageId Int?
+  telegramUpdateId  BigInt?
+  deliveredAt       DateTime?
+  createdAt         DateTime @default(now())
+  conversation      SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@unique([telegramScope, telegramMessageId])
+  @@unique([telegramScope, telegramUpdateId])
+}
+
+model CommunicationRateLimit {
+  key       String   @id
+  count     Int      @default(1)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

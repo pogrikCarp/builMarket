@@ -1,3 +1,4 @@
+import ArrowIcon from "@/components/ArrowIcon";
 import type { Metadata } from "next";
 import MediaImage from "@/components/MediaImage";
 import Link from "next/link";
@@ -106,7 +107,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
                 className="mt-6 inline-flex items-center gap-2 rounded-full bg-amber-500 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-amber-600"
               >
                 Смотреть товары {brand.name} в каталоге
-                <span aria-hidden>→</span>
+                <span aria-hidden><ArrowIcon /></span>
               </Link>
           </div>
         </section>
@@ -153,7 +154,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-xl font-semibold text-slate-900">Популярные товары {brand.name}</h2>
               <Link href={catalogHref} prefetch={false} className="text-sm font-semibold text-amber-600 hover:text-amber-700">
-                Весь каталог {brand.name} →
+                Весь каталог {brand.name} <ArrowIcon />
               </Link>
             </div>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

@@ -1,5 +1,6 @@
 "use client";
 
+import ArrowIcon from "@/components/ArrowIcon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -903,7 +904,7 @@ export default function DesktopCatalogBrowser({
             <div className="flex max-w-full items-center justify-center gap-2">
               {safeCurrentPage === 1 ? (
                 <span aria-label="Предыдущая страница" aria-disabled="true" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 opacity-40">
-                  <span aria-hidden="true">←</span>
+                  <span aria-hidden="true"><ArrowIcon className="mr-1 inline-block h-4 w-4 shrink-0 rotate-180 align-middle" /></span>
                 </span>
               ) : (
                 <Link
@@ -917,7 +918,7 @@ export default function DesktopCatalogBrowser({
                   aria-label="Предыдущая страница"
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-amber-300 hover:text-amber-600"
                 >
-                  <span aria-hidden="true">←</span>
+                  <span aria-hidden="true"><ArrowIcon className="mr-1 inline-block h-4 w-4 shrink-0 rotate-180 align-middle" /></span>
                 </Link>
               )}
               <div className="hidden items-center gap-2 sm:flex">
@@ -953,7 +954,7 @@ export default function DesktopCatalogBrowser({
               </span>
               {safeCurrentPage === totalPages ? (
                 <span aria-label="Следующая страница" aria-disabled="true" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 opacity-40">
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true"><ArrowIcon /></span>
                 </span>
               ) : (
                 <Link
@@ -967,7 +968,7 @@ export default function DesktopCatalogBrowser({
                   aria-label="Следующая страница"
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-amber-300 hover:text-amber-600"
                 >
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true"><ArrowIcon /></span>
                 </Link>
               )}
             </div>
