@@ -1,0 +1,64 @@
+name: Connect Telegram support topics
+
+on:
+  push:
+    branches:
+      - codex/telegram-setup
+    paths:
+      - scripts/setup-telegram.mjs
+      - .github/workflows/telegram-setup.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: domstroy-telegram-setup
+  cancel-in-progress: false
+
+jobs:
+  connect:
+    if: github.ref == 'refs/heads/codex/telegram-setup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout operator helper
+        uses: actions/checkout@v5
+
+      - name: Verify bot, group topics and webhook through the existing server proxy
+        shell: bash
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          TELEGRAM_SETUP: ${{ secrets.DOMSTROY_TELEGRAM_SETUP }}
+        run: |
+          set -euo pipefail
+          : "${SSH_KEY:?SSH_KEY is required}" "${SSH_HOST:?SSH_HOST is required}"
+          : "${SSH_PORT:?SSH_PORT is required}" "${SSH_USER:?SSH_USER is required}"
+          : "${TELEGRAM_SETUP:?One-time Telegram secret is required}"
+          scratch_dir="$(mktemp -d "$RUNNER_TEMP/domstroy-telegram.XXXXXX")"
+          remote_script="/tmp/domstroy-telegram-${GITHUB_RUN_ID}.mjs"
+          umask 077
+          printf '%s\n' "$SSH_KEY" > "$scratch_dir/key"
+          unset SSH_KEY
+          ssh-keyscan -T 10 -p "$SSH_PORT" "$SSH_HOST" > "$scratch_dir/known_hosts" 2>/dev/null
+          test -s "$scratch_dir/known_hosts"
+          ssh_options=(-p "$SSH_PORT" -i "$scratch_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes
+            -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$scratch_dir/known_hosts"
+            -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          cleanup() {
+            ssh -T "${ssh_options[@]}" "$SSH_USER@$SSH_HOST" "rm -f -- '$remote_script'" </dev/null >/dev/null 2>&1 || true
+            rm -f -- "$scratch_dir/key" "$scratch_dir/known_hosts"
+            rmdir -- "$scratch_dir"
+          }
+          trap cleanup EXIT
+          # The helper is source-only; the token is never copied into a file on the runner/server.
+          ssh -T "${ssh_options[@]}" "$SSH_USER@$SSH_HOST" "umask 077; cat > '$remote_script'" < scripts/setup-telegram.mjs
+          printf '%s' "$TELEGRAM_SETUP" | ssh -T "${ssh_options[@]}" "$SSH_USER@$SSH_HOST" \
+            "port=\$(grep -oE '127\\.0\\.0\\.1:[0-9]+' /etc/nginx/conf.d/domstroy-upstream.conf | head -n1 | cut -d: -f2); \
+            unit=domstroy-\$port.service; \
+            release=\$(systemctl show \"\$unit\" --property=WorkingDirectory --value); \
+            test -n \"\$release\" && test -d \"\$release/node_modules\" && \
+            cd \"\$release\" && node --env-file=/opt/domstroy/.env '$remote_script'"
