@@ -17,6 +17,7 @@ import HeroCarousel, { type HeroSlide } from "@/components/home/HeroCarousel";
 import ArrowIcon from "@/components/ArrowIcon";
 import MobileBenefits from "@/components/home/MobileBenefits";
 import NewsletterForm from "@/components/communications/NewsletterForm";
+import StoreReviews from "@/components/home/StoreReviews";
 import type { MoyskladAssortmentItem } from "@/lib/moysklad";
 import { CubeIcon, WrenchScrewdriverIcon, PaintBrushIcon, BoltIcon, BeakerIcon, HomeModernIcon } from "@heroicons/react/24/outline";
 import { CERTIFICATES, HERO_IMAGES, HERO_DISPLAY_ORDER, HERO_MOBILE_IMAGES } from "@/lib/default-media";
@@ -414,11 +415,11 @@ const CertificatesCarousel = ({ cards }: { cards: CertificateCard[] }) => {
   );
 };
 
-export default function HomeClient({ brands, homeMedia, promoItems, setProducts, popularCategories, winterCategories, heroHrefs, gifts, saleEndsAt }: {
+export default function HomeClient({ brands, homeMedia, promoItems, setProducts, popularCategories, winterCategories, heroHrefs, gifts, saleEndsAt, twoGisUrl }: {
   saleEndsAt?: string | null;
   brands: BrandSummary[]; homeMedia: HomeMedia[]; promoItems: ResolvedPromoItem[];
   setProducts: { id: string; price: number | null; quantity: number | null }[];
-  popularCategories: LinkItem[]; winterCategories: LinkItem[]; heroHrefs: string[]; gifts: MoyskladAssortmentItem[];
+  popularCategories: LinkItem[]; winterCategories: LinkItem[]; heroHrefs: string[]; gifts: MoyskladAssortmentItem[]; twoGisUrl: string | null;
 }) {
   const [callbackOpen, setCallbackOpen] = useState(false);
   const heroSlides = useMemo(() => HERO_DISPLAY_ORDER.map(slot => {
@@ -721,6 +722,8 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
             </div>
           </div>
         </section>
+
+        <StoreReviews twoGisUrl={twoGisUrl} />
 
         <section className="home-certificates relative w-full overflow-hidden bg-gradient-to-r from-[#fdf7ef] via-[#fffaf4] to-[#fdf7ef] py-12 sm:py-20">
           <div className={`${CONTENT_CONTAINER} mb-4`}>

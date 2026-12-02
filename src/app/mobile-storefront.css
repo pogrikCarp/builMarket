@@ -45,12 +45,9 @@
   .mobile-bottom-nav__count { position: absolute; top: -2px; right: -1px; min-width: 15px; padding: 1px 3px; border-radius: 10px; background: #f5b83f; color: #24352b; font-size: 9px; font-weight: 700; }
   .mobile-bottom-nav a:focus-visible { outline: 2px solid #285b45; border-radius: 8px; }
   .store-chat { right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); }
-  .store-chat > button { width: 48px; height: 48px; padding: 0; box-shadow: 0 4px 16px #163d4133; }
-  .store-chat > button > span { display: none; }
-  .store-chat > button svg { width: 23px; height: 23px; }
   .store-chat > [role="dialog"] { position: fixed; top: calc(12px + var(--chat-viewport-top, 0px)); right: 12px; bottom: auto; width: calc(100% - 24px); height: calc(var(--chat-viewport-height, 100dvh) - 90px - env(safe-area-inset-bottom)); min-height: 0; }
   .store-chat > [role="dialog"][data-keyboard="true"] { height: calc(var(--chat-viewport-height, 100dvh) - 24px); }
-  .store-chat:has([role="dialog"]) > button { visibility: hidden; }
+  .store-chat:has([role="dialog"]) .contact-launcher { visibility: hidden; }
   .cookie-consent { bottom: calc(70px + env(safe-area-inset-bottom)); padding: 0 12px 10px; }
   .cookie-consent > div { max-height: 65dvh; overflow-y: auto; border-radius: 18px; }
   .cookie-consent > div > div { gap: 12px; padding: 16px; }
@@ -94,6 +91,7 @@
   .home-sets { order: 6; }
   .home-winter { order: 7; }
   .home-company { order: 8; }
+  .home-reviews { order: 8; }
   .home-certificates { order: 9; }
   .home-newsletter { order: 10; }
   .home-map { order: 11; }

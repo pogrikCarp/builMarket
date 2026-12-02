@@ -437,3 +437,12 @@ model CommunicationRateLimit {
 
   @@index([expiresAt])
 }
+
+// Public contact destinations, independent of bot credentials and catalog data.
+model StoreLinksSettings {
+  id          String   @id @default("main")
+  telegramUrl String?
+  maxUrl      String?
+  twoGisUrl   String?
+  updatedAt   DateTime @updatedAt
+}
