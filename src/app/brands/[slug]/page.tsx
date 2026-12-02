@@ -95,7 +95,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
 
         <section className="grid gap-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-10 md:grid-cols-[220px_1fr] md:items-center">
           <div className="flex h-32 items-center justify-center rounded-2xl bg-[#fdf8f1] md:h-40">
-            <MediaImage src={brand.logo} fallbackSrc={brandSummary(brand).fallbackSrc} alt={brand.name} width={220} height={120} className="h-20 w-auto object-contain md:h-28" />
+            <MediaImage src={brand.logo} fallbackSrc={brandSummary(brand).fallbackSrc} alt={brand.name} width={220} height={120} className="h-20 w-auto max-w-full object-contain md:h-28" />
           </div>
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.3em] text-amber-600">бренд</p>

@@ -20,6 +20,9 @@
 .seasonal .photo { border: 4px solid #fffdf6; box-shadow: 0 12px 30px rgb(34 61 39 / 12%); }
 .artwork .inner { display: block; padding: 16px 16px 58px; }
 .artwork .photo { height: 100%; background: #f1f0e9; }
+.brandArtwork .photo { background: #14213f; }
+.artworkAction { position: absolute; bottom: 14px; right: 20px; display: inline-flex; align-items: center; gap: 12px; min-height: 42px; padding: 10px 16px; border: 1px solid #ffffff50; border-radius: 10px; background: #fffdf6; color: #14213f; font-size: 13px; font-weight: 600; }
+.photoLink:hover .artworkAction { background: #edf2f8; }
 .controls { position: absolute; z-index: 3; bottom: 8px; left: 50%; display: flex; align-items: center; gap: 8px; transform: translateX(-50%); }
 .arrow { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 1px solid #d5dccd; border-radius: 50%; background: #ffffffc9; }
 .pagination { display: flex; gap: 0; }
@@ -68,6 +71,7 @@
   .artwork .photo { border-radius: 0; }
   .artwork .links { flex-wrap: nowrap; padding: 20px 10px 8px; }
   .artwork .links a { min-height: 34px; }
+  .artworkAction { bottom: 12px; right: 12px; left: 12px; justify-content: center; min-height: 40px; font-size: 12px; }
   .controls { bottom: 0; justify-content: center; gap: 22px; height: 44px; }
   .arrow { width: 36px; height: 36px; background: #fff; }
   .dot { width: 25px; height: 40px; }

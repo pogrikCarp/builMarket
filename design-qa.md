@@ -65,3 +65,16 @@ The reference uses fictional sample merchandise and compresses a full homepage i
 No remaining actionable P0/P1/P2 findings.
 
 final result: passed
+
+
+## Artella update — 2026-12-02
+
+Fourth hero slide now uses the user-supplied Artella artwork, preserved byte-for-byte in `public/brands/artella/banner.png`. It contains its own text, so no standard headline or caption is overlaid. The visible CTA and full-image link open `/brands/artella`. The brand is present on the home page and brand directory, with existing automatic product search (`Artella`), metadata and sitemap publication.
+
+New built-in brand profiles have no legacy numbered banner slot. The five original slot bindings are explicit, preserving all pre-existing uploaded brand logos and their reset/delete behavior. No database migration or product/order/payment query changes.
+
+The existing constructor exposes Artella's logo, description, categories, benefits, search, product selection and SEO. Its original logo can be restored. The banner editor exposes the fourth image, its destination and the protected original.
+
+Validation: full ESLint, TypeScript and production build pass. `check-brand-publication.mjs` verifies an actual authenticated local Artella logo/description edit, publication, sitemap, banner image/link replacement/reset, and that a legacy logo at slot 5 is neither consumed by Artella nor treated as its default. All 723 local catalog products and folders remain byte-for-byte unchanged. Browser checks at 390 and 1440 CSS px confirm the artwork is contained and CTA opens the brand page. The production database already contains 27 matching Artella products; local test data has none, so live product population is verified after deployment.
+
+Logo provenance: built-in ImageGen, user-provided banner as edit target. Output copied from generated_images into `public/brands/artella/logo.png`; transparent dark-navy wordmark for light brand cards. Final prompt: "Edit target: the attached ARTELLA faucet advertisement. Produce ONLY its original top-left ARTELLA brand wordmark as a clean isolated horizontal logo asset, exact text ARTELLA in the same thin widely spaced uppercase sans-serif, with smaller subtitle SANITARY SOLUTIONS below it. Reproduce the wordmark faithfully with no redesign. Change the lettering color from white to the advertisement's dark navy (#14213f) so it is readable on a white website brand card. Remove all background, faucets, Russian copy, badges and other elements. Genuine transparent alpha background. Tight, balanced horizontal crop with modest transparent padding; landscape approx 4:1. This is a logo extraction, not a new advertising design."

@@ -94,11 +94,13 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 4,
-    brand: "KNAUF",
-    caption: "Материалы для ремонта и отделки",
+    brand: "Artella",
+    caption: "Смесители для кухни и ванной",
     image: HERO_IMAGES[3],
-    href: "/catalog?q=Knauf",
-    highlights: ["Сухие смеси", "Отделка стен", "Материалы для ремонта"],
+    href: "/brands/artella",
+    highlights: [],
+    imageContainsText: true,
+    ctaLabel: "О бренде Artella",
   },
 ];
 

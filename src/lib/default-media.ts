@@ -10,7 +10,7 @@ export type DefaultMedia = {
 };
 
 // These originals live in Git. Admin uploads only override a slot, never its original.
-export const HERO_IMAGES = ["/banner4.png", "/main3.png", "/car2.png", "/car3.png"];
+export const HERO_IMAGES = ["/banner4.png", "/main3.png", "/car2.png", "/brands/artella/banner.png"];
 
 export const CERTIFICATES = [
   { id: 1, title: "Сертификат соответствия", image: "/sertificat/sert1.png" },
@@ -22,10 +22,10 @@ export const CERTIFICATES = [
 ];
 
 export const DEFAULT_MEDIA: DefaultMedia[] = [
-  ...HERO_IMAGES.map((image, sortOrder) => ({ type: "HERO" as const, sortOrder, title: `Главный баннер ${sortOrder + 1}`, image })),
+  ...HERO_IMAGES.map((image, sortOrder) => ({ type: "HERO" as const, sortOrder, title: sortOrder === 3 ? "Главный баннер 4 — Artella" : `Главный баннер ${sortOrder + 1}`, image })),
   ...LOOKBOOKS.map((item, sortOrder) => ({ type: "LOOKBOOK" as const, sortOrder, title: item.title, image: item.image })),
   ...CERTIFICATES.map((item, sortOrder) => ({ type: "CERTIFICATE" as const, sortOrder, title: item.title, image: item.image })),
-  ...BRANDS.map((item, sortOrder) => ({ type: "BRAND" as const, sortOrder, title: item.name, image: item.logo })),
+  ...BRANDS.flatMap(item => item.legacyBannerSlot == null ? [] : [{ type: "BRAND" as const, sortOrder: item.legacyBannerSlot, title: item.name, image: item.logo }]),
 ];
 
 export function getDefaultMedia(type: string, sortOrder: number) {

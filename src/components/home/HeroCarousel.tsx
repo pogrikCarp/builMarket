@@ -17,6 +17,8 @@ export type HeroSlide = {
   highlights: string[];
   highlightHrefs?: string[];
   href: string;
+  imageContainsText?: boolean;
+  ctaLabel?: string;
 };
 
 export default function HeroCarousel({ slides, saleEndsAt }: { slides: HeroSlide[]; saleEndsAt?: string | null }) {
@@ -72,12 +74,12 @@ export default function HeroCarousel({ slides, saleEndsAt }: { slides: HeroSlide
     onClickCapture={event => { if (swiped.current) { event.preventDefault(); swiped.current = false; } }}>
     {slides.map((slide, index) => {
       const seasonal = slide.image === "/header-themes/new-year-light.webp";
-      const artwork = !seasonal && (index === 0 || (slide.image !== HERO_IMAGES[index] && !fallbacks[slide.image]));
-      const headline = ["Электроинструменты", "Щебень и песок", "Технониколь", "Knauf"][index] ?? slide.brand;
-      const descriptions = [slide.caption, "Материалы с карьера для вашего участка и стройки.", "Решения для надёжной кровли и теплоизоляции.", "Всё для аккуратной отделки и нового ремонта."];
+      const artwork = !seasonal && (slide.imageContainsText || index === 0 || (slide.image !== HERO_IMAGES[index] && !fallbacks[slide.image]));
+      const headline = ["Электроинструменты", "Щебень и песок", "Технониколь"][index] ?? slide.brand;
+      const descriptions = [slide.caption, "Материалы с карьера для вашего участка и стройки.", "Решения для надёжной кровли и теплоизоляции."];
       const labels = index === 1 ? ["Щебень", "Песок", "Доставка"] : slide.highlights;
       const links = slide.highlights.flatMap((label, linkIndex) => slide.highlightHrefs?.[linkIndex] ? [{ label: labels[linkIndex] ?? label, href: slide.highlightHrefs[linkIndex] }] : []);
-      return <article key={slide.id} inert={active !== index} aria-hidden={active !== index} aria-label={`${index + 1} из ${slides.length}: ${headline}`} className={`${styles.slide} ${seasonal ? styles.seasonal : ""} ${artwork ? styles.artwork : ""} ${active === index ? styles.active : ""}`}>
+      return <article key={slide.id} inert={active !== index} aria-hidden={active !== index} aria-label={`${index + 1} из ${slides.length}: ${headline}`} className={`${styles.slide} ${seasonal ? styles.seasonal : ""} ${artwork ? styles.artwork : ""} ${slide.ctaLabel ? styles.brandArtwork : ""} ${active === index ? styles.active : ""}`}>
         {seasonal && <Image src={slide.image} alt="" fill preload={index === 0} sizes="100vw" className={styles.decoration} />}
         <div className={styles.inner}>
           {!artwork && <div className={styles.copy}>
@@ -89,7 +91,7 @@ export default function HeroCarousel({ slides, saleEndsAt }: { slides: HeroSlide
           </div>}
           <div className={styles.photo}>
             <MediaImage src={seasonal ? "/card/nabor-4v1.jpg" : slide.image} fallbackSrc={HERO_IMAGES[index]} alt={seasonal ? "Набор аккумуляторных инструментов в кейсе — идея новогоднего подарка" : headline} fill preload={index === 0} sizes="(min-width: 768px) 60vw, 100vw" quality={75} className={artwork ? styles.contain : styles.cover} onFallback={() => setFallbacks(current => ({ ...current, [slide.image]: true }))} />
-            <Link href={slide.href} prefetch={false} tabIndex={active === index ? 0 : -1} aria-label={`${headline} — открыть подборку товаров`} className={styles.photoLink} />
+            <Link href={slide.href} prefetch={false} tabIndex={active === index ? 0 : -1} aria-label={slide.ctaLabel ?? `${headline} — открыть подборку товаров`} className={styles.photoLink}>{artwork && slide.ctaLabel && <span className={styles.artworkAction}>{slide.ctaLabel}<ArrowIcon /></span>}</Link>
             {links.length > 0 && <nav aria-label={index === 0 ? "Бренды электроинструментов" : "Разделы баннера"} className={styles.links}>{links.map(link => <Link key={link.href} href={link.href} prefetch={false}>{link.label}</Link>)}</nav>}
           </div>
         </div>

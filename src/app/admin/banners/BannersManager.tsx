@@ -172,10 +172,10 @@ export function BannersManager() {
         <p className="text-xs text-slate-500">{hasOverride ? "Сохранена замена" : "Используется изображение по умолчанию"}</p>
         {slot.type === "HERO" && <div className="space-y-2">
           <label className="block text-xs font-semibold text-slate-700">Ссылка баннера
-            <input value={linkDrafts[key] ?? banner?.link ?? ""} onChange={event => setLinkDrafts(current => ({ ...current, [key]: event.target.value }))} placeholder="Автоматически — раздел каталога" disabled={savingKey !== null} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
+            <input value={linkDrafts[key] ?? banner?.link ?? ""} onChange={event => setLinkDrafts(current => ({ ...current, [key]: event.target.value }))} placeholder={slot.sortOrder === 3 ? "/brands/artella" : "Автоматически — раздел каталога"} disabled={savingKey !== null} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
           </label>
           <button type="button" disabled={savingKey !== null} onClick={() => void saveLink(slot, linkDrafts[key] ?? banner?.link ?? "")} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">Сохранить ссылку</button>
-          <p className="text-xs text-slate-500">Оставьте пустым для автоматического перехода в соответствующий раздел каталога.</p>
+          <p className="text-xs text-slate-500">{slot.sortOrder === 3 ? "По умолчанию открывается страница бренда Artella. Оставьте поле пустым, чтобы сохранить этот переход." : "Оставьте пустым для автоматического перехода в соответствующий раздел каталога."}</p>
         </div>}
         {pendingFiles[key] && <p className="break-all text-xs text-slate-700">Выбрано: {pendingFiles[key].name}</p>}
         <button type="button" disabled={!pendingFiles[key] || savingKey !== null}

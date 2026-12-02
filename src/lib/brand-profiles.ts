@@ -17,12 +17,13 @@ export const getManagedBrands = cache(async (): Promise<ManagedBrand[]> => {
   const now = new Date();
   const visibleMedia = media.filter(item => item.active && (!item.startsAt || item.startsAt <= now) && (!item.endsAt || item.endsAt >= now));
   const defaults: ManagedBrand[] = BRANDS.map((brand, index) => {
-    const logo = visibleMedia.find(item => item.sortOrder === index);
+    const logo = brand.legacyBannerSlot == null ? undefined : visibleMedia.find(item => item.sortOrder === brand.legacyBannerSlot);
     return { ...brand, logo: logo?.image || brand.logo, inCatalog: Boolean(brand.searchTerm),
       productIds: [], active: true, showOnHome: true, sortOrder: index,
       seoTitle: "", seoDescription: "", updatedAt: logo?.updatedAt.toISOString() ?? null, source: "default" };
   });
-  const legacy: ManagedBrand[] = media.filter(item => item.sortOrder >= BRANDS.length && item.image).map(item => ({
+  const reservedSlots = new Set(BRANDS.flatMap(brand => brand.legacyBannerSlot == null ? [] : [brand.legacyBannerSlot]));
+  const legacy: ManagedBrand[] = media.filter(item => !reservedSlots.has(item.sortOrder) && item.image).map(item => ({
     slug: `brand-${item.id}`, name: item.title, logo: item.image!, tagline: item.subtitle ?? "", description: [], categories: [], advantages: [],
     searchTerm: item.title, inCatalog: true, productIds: [], active: visibleMedia.some(banner => banner.id === item.id),
     showOnHome: true, sortOrder: item.sortOrder, seoTitle: "", seoDescription: "", updatedAt: item.updatedAt.toISOString(), source: "legacy",

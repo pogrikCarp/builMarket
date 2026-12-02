@@ -41,7 +41,7 @@ export default async function Home() {
   }));
   const winterCategories = [/^тепловая техника$/i, /^генераторы$/i, /^удлинители$/i, /снегоубороч/i, /антигололед/i]
     .map(linkFor).filter((item): item is NonNullable<typeof item> => Boolean(item));
-  const heroHrefs = [linkFor(/^электроинструмент$/i)?.href ?? "/catalog", linkFor(/^щебень/i)?.href ?? "/catalog?q=песок", "/catalog?q=Технониколь", "/catalog?q=Knauf"];
+  const heroHrefs = [linkFor(/^электроинструмент$/i)?.href ?? "/catalog", linkFor(/^щебень/i)?.href ?? "/catalog?q=песок", "/catalog?q=Технониколь", "/brands/artella"];
   const setProducts = [...products.values()].map(item => ({ id: item.id, price: item.salePrices?.[0]?.value ?? null, quantity: item.quantity ?? null }));
   return <HomeClient brands={profiles.filter(brand => brand.showOnHome).map(brandSummary)} homeMedia={media.map(({ id, type, title, image, sortOrder, link }) => ({ id, type: type as "HERO" | "LOOKBOOK" | "CERTIFICATE" | "BRAND", title, image, sortOrder, link }))}
     saleEndsAt={header.hasPromos ? header.campaign.saleEndsAt : null} promoItems={promoItems.slice(0, 12).map(promo => ({ ...promo, item: offerItem(promo.item) }))} setProducts={setProducts} popularCategories={mobileCategoryImages} winterCategories={winterCategories} heroHrefs={heroHrefs} gifts={gifts.map(offerItem)} />;

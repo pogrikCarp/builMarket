@@ -2,6 +2,8 @@ export type Brand = {
   slug: string;
   name: string;
   logo: string;
+  // Fixed legacy logo slot; new brands must not inherit another brand’s upload.
+  legacyBannerSlot?: number;
   tagline: string;
   description: string[];
   categories: string[];
@@ -19,6 +21,7 @@ export type Brand = {
 export const BRANDS: Brand[] = [
   {
     slug: "fengbao",
+    legacyBannerSlot: 0,
     name: "Fengbao",
     logo: "/comp/1fengbao.webp",
     tagline: "Аккумуляторный электроинструмент и готовые наборы 2в1 / 3в1 / 4в1",
@@ -38,6 +41,7 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "edon",
+    legacyBannerSlot: 1,
     name: "Edon",
     logo: "/comp/edon.jpg",
     tagline: "Садовая техника, генераторы и электроинструмент",
@@ -64,6 +68,7 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "redbo",
+    legacyBannerSlot: 2,
     name: "Redbo",
     logo: "/comp/redbo.jpg",
     tagline: "Генераторы и аккумуляторный инструмент для стройплощадки",
@@ -83,6 +88,7 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "makita",
+    legacyBannerSlot: 3,
     name: "Makita",
     logo: "/comp/makita.jpg",
     tagline: "Японское качество профессионального электроинструмента",
@@ -103,6 +109,7 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "resanta",
+    legacyBannerSlot: 4,
     name: "Ресанта",
     logo: "/comp/resanta.jpg",
     tagline: "Сварочное и генераторное оборудование для дома и дачи",
@@ -121,6 +128,20 @@ export const BRANDS: Brand[] = [
     // только описание бренда, без ссылок на каталог и подборки товаров (эти
     // блоки появятся автоматически, как только бренд заведут в МойСклад).
     inCatalog: false,
+  },
+  {
+    slug: "artella",
+    name: "Artella",
+    logo: "/brands/artella/logo.png",
+    tagline: "Смесители для кухни и ванной",
+    description: [
+      "Artella — смесители для кухни и ванной. В подборке ДомСтрой представлены кухонные модели с гибким и пружинным изливом, а также смесители для раковины.",
+      "Сравните модели по назначению, форме излива и цвету. Цены и наличие показаны в карточках товаров; с выбором и комплектацией помогут сотрудники ДомСтрой.",
+    ],
+    categories: ["Смесители для кухни", "Смесители для раковины"],
+    advantages: ["Выбор формы и высоты излива", "Разные цвета для кухни и ванной", "Помощь с подбором модели"],
+    searchTerm: "Artella",
+    inCatalog: true,
   },
 ];
 

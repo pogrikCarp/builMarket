@@ -12,11 +12,13 @@ const prisma = new PrismaClient();
 const slug = `qa-brand-${randomUUID()}`;
 const legacyId = `qa-legacy-${randomUUID()}`;
 const legacySlug = `brand-${legacyId}`;
+let artellaBannerId;
 const catalogHash = async () => createHash("sha256").update(JSON.stringify({
   products: await prisma.catalogProduct.findMany({ orderBy: { id: "asc" } }),
   folders: await prisma.catalogFolder.findMany({ orderBy: { id: "asc" } }),
 })).digest("hex");
 const before = await catalogHash();
+const originalArtella = await prisma.brandProfile.findUnique({ where: { slug: "artella" } });
 const cookieName = "authjs.session-token";
 const cookie = await encode({ secret: process.env.AUTH_SECRET, salt: cookieName,
   token: { id: "local-brand-qa", email: "local-qa@example.invalid", role: "ADMIN" }, maxAge: 600 });
@@ -31,6 +33,30 @@ const payload = { name: "Проверка публикации бренда", lo
   seoTitle: "QA Brand SEO", seoDescription: "QA description" };
 
 try {
+  const managed = await (await request("/api/admin/brands")).json();
+  const artella = managed.brands.find(brand => brand.slug === "artella");
+  assert(artella?.active && artella.showOnHome, "Artella must be published and editable in the existing brand constructor");
+  assert.equal(artella.searchTerm, "Artella");
+  assert.equal(artella.logo, "/brands/artella/logo.png");
+  assert.equal((await request("/api/admin/brands/artella", "PUT", { ...artella, tagline: "Artella QA edit", logo: "/comp/edon.jpg" })).status, 200);
+  assert((await html("/brands/artella")).includes("Artella QA edit"), "Admin edits to the built-in Artella page must be visible");
+  if (originalArtella) await prisma.brandProfile.update({ where: { slug: "artella" }, data: originalArtella });
+  else await prisma.brandProfile.delete({ where: { slug: "artella" } });
+  assert((await html("/brands/artella")).includes("Смесители для кухни и ванной"));
+  assert((await html("/brands")).includes('href="/brands/artella"'));
+  assert((await html("/sitemap.xml")).includes("/brands/artella</loc>"));
+  assert((await (await request("/admin/brands")).text()).includes("Artella"), "The brand constructor must list Artella");
+  assert.equal(await prisma.banner.count({ where: { type: "HERO", sortOrder: 3 } }), 0, "Artella banner QA requires an empty local override slot");
+  const replacement = await request("/api/admin/banners", "POST", { type: "HERO", title: "Artella banner QA", sortOrder: 3, image: "/comp/edon.jpg", link: "/brands/artella", active: true });
+  assert.equal(replacement.status, 201);
+  artellaBannerId = (await replacement.json()).banner.id;
+  let content = (await (await request("/api/admin/banners")).json()).banners;
+  assert.equal(content.find(banner => banner.id === artellaBannerId).image, "/comp/edon.jpg", "Admin can replace the Artella artwork");
+  assert.equal((await request(`/api/admin/banners/${artellaBannerId}`, "PATCH", { link: "/catalog?q=Artella" })).status, 200);
+  content = (await (await request("/api/admin/banners")).json()).banners;
+  assert.equal(content.find(banner => banner.id === artellaBannerId).link, "/catalog?q=Artella", "Admin can edit its destination");
+  assert.equal((await request(`/api/admin/banners/${artellaBannerId}`, "DELETE")).status, 200);
+  assert((await html("/")).includes("%2Fbrands%2Fartella%2Fbanner.png"), "Reset must restore the protected Artella banner");
   for (const [path, method, body] of [["/api/admin/brands", "GET"], ["/api/admin/brands", "POST", payload], [`/api/admin/brands/${slug}`, "PUT", payload]]) {
     const result = await fetch(`${base}${path}`, { method, ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
     assert.equal(result.status, 403, `${method} must require admin`);
@@ -58,9 +84,14 @@ try {
   assert((await html(`/brands/${slug}`)).includes("Популярные товары"), "Automatic selection must use existing catalog search");
 
   // Existing logo-only brands also get linked pages and can be edited in place.
-  await prisma.banner.create({ data: { id: legacyId, type: "BRAND", title: "Legacy QA", image: "/comp/edon.jpg", sortOrder: 9001 } });
+  await prisma.banner.create({ data: { id: legacyId, type: "BRAND", title: "Legacy QA", image: "/comp/edon.jpg", sortOrder: 5 } });
   assert((await html("/")).includes(`href="/brands/${legacySlug}"`));
   assert((await html(`/brands/${legacySlug}`)).includes("Legacy QA"));
+  const withLegacy = await (await request("/api/admin/brands")).json();
+  assert.equal(withLegacy.brands.find(brand => brand.slug === "artella").logo, "/brands/artella/logo.png", "A new built-in brand must not consume the old logo slot 5");
+  assert.equal((await request(`/api/admin/banners/${legacyId}`, "DELETE")).status, 200);
+  assert.equal(await prisma.banner.count({ where: { id: legacyId } }), 0, "Legacy logo must remain removable as a custom banner");
+  await prisma.banner.create({ data: { id: legacyId, type: "BRAND", title: "Legacy QA", image: "/comp/edon.jpg", sortOrder: 5 } });
   assert.equal((await request(`/api/admin/brands/${legacySlug}`, "PUT", { ...payload, active: false })).status, 200);
   assert(!(await html("/")).includes(`href="/brands/${legacySlug}"`), "Hidden legacy profile must not fall back to its old banner");
 
@@ -73,7 +104,10 @@ try {
   assert.equal(await catalogHash(), before, "Catalog products/folders must remain byte-for-byte unchanged");
   console.log(`PASS: admin authorization, validation, duplicate slugs, publication, selected products, homepage links, legacy logos, drafts, metadata, robots and ${ids.length} sitemap products; catalog unchanged.`);
 } finally {
+  if (originalArtella) await prisma.brandProfile.upsert({ where: { slug: "artella" }, create: originalArtella, update: originalArtella });
+  else await prisma.brandProfile.deleteMany({ where: { slug: "artella" } });
   await prisma.brandProfile.deleteMany({ where: { slug: { in: [slug, legacySlug] } } });
   await prisma.banner.deleteMany({ where: { id: legacyId } });
+  if (artellaBannerId) await prisma.banner.deleteMany({ where: { id: artellaBannerId } });
   await prisma.$disconnect();
 }
