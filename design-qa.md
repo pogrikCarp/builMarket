@@ -97,3 +97,15 @@ Text to preserve verbatim: "ARTELLA", "SANITARY SOLUTIONS", "Смесители 
 Product card captions left to right: "Кухонный" / "бежевый · хром"; "Кухонный" / "чёрный"; "Для раковины" / "чёрный"; "Для раковины" / "графит"; "Кухонный" / "золото".
 Avoid: redesign, new buttons, additional text, watermarks, extra badges, altered logo, oversharpening halos, different faucet models.
 ```
+
+## Catalog provenance and mobile Artella slide — 2026-12-02
+
+Read-only production/MoySklad comparison at 16:09 UTC: all 991 visible storefront products match the 991 assortment positions in MoySklad by ID, name, article and code; no extra or missing positions. All 27 Artella items also match by current price. They have zero stock and no photos in MoySklad itself. The catalog reads only the server mirror through `catalog-db.ts`; no products, prices, folders or stock were created, removed or altered in production for this task. Private API authorization remained in the local environment and is absent from evidence.
+
+Artella's existing automatic brand query uses the search term `Artella` against the local mirror. A local integration check inserted temporary matching and unrelated mirror fixtures, confirmed automatic inclusion of the matching item and exclusion of unrelated/archived items, and removed the fixtures. Before/after catalog hashes match. New MoySklad items become available through the existing background synchronization and are selected automatically when their indexed name/article/category/attributes contain Artella. No query or synchronization architecture changes are required.
+
+Only the built-in Artella hero slide below 768 px is recomposed: readable HTML copy and a brand-page button beside the existing artwork's two right-hand faucet cards and logo. The existing raster assets are reused without new product imagery. Uploaded replacement banners retain their own full artwork; the compact composition resumes on reset. Desktop keeps the full original banner, the same CTA, 1200 px artwork width and 562 px carousel height at a 1440 px viewport.
+
+Visual checks at 320, 390, 430, 767, 768 and 1440 px: no document overflow; mobile slide height remains 252 px plus 44 px controls; mobile-only copy is hidden from 768 px upward. The mobile CTA opens the existing Artella page. Evidence: `artella-responsive-mobile-390.png`, `artella-responsive-430.png`, `artella-responsive-767.png`, `artella-responsive-768.png`, `artella-responsive-1440.png`. Source-audit results are saved in `artella-source-audit.json` and `catalog-source-audit.json` in the evidence directory above.
+
+Final checks: full ESLint and production build pass. The existing authenticated brand-publication integration script passes against the local production server, including Artella banner replacement/reset, brand editing, publication and SEO. Its catalog before/after hash is unchanged (723 local products). No migrations or catalog, order or payment code changes.

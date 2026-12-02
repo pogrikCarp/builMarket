@@ -101,6 +101,7 @@ const HERO_SLIDES: HeroSlide[] = [
     highlights: [],
     imageContainsText: true,
     ctaLabel: "О бренде Artella",
+    mobileBrandLogo: "/brands/artella/logo.png",
   },
 ];
 
