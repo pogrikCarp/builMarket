@@ -19,7 +19,7 @@ import MobileBenefits from "@/components/home/MobileBenefits";
 import NewsletterForm from "@/components/communications/NewsletterForm";
 import type { MoyskladAssortmentItem } from "@/lib/moysklad";
 import { CubeIcon, WrenchScrewdriverIcon, PaintBrushIcon, BoltIcon, BeakerIcon, HomeModernIcon } from "@heroicons/react/24/outline";
-import { CERTIFICATES, HERO_IMAGES } from "@/lib/default-media";
+import { CERTIFICATES, HERO_IMAGES, HERO_DISPLAY_ORDER, HERO_MOBILE_IMAGES } from "@/lib/default-media";
 
 function formatPrice(value?: number | null) {
   if (value == null) return null;
@@ -32,6 +32,7 @@ type HomeMedia = {
   type: "HERO" | "LOOKBOOK" | "CERTIFICATE" | "BRAND";
   title: string;
   image: string | null;
+  mobileImage?: string | null;
   sortOrder: number;
   link?: string | null;
 };
@@ -67,6 +68,7 @@ const CERT_PLACEHOLDERS = CERTIFICATES.map((item) => ({ ...item, label: `${item.
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: 1,
+    mediaSlot: 0,
     brand: "ЭЛЕКТРОИНСТРУМЕНТЫ",
     caption: "Прямые поставки из Китая",
     image: HERO_IMAGES[0],
@@ -77,6 +79,7 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 2,
+    mediaSlot: 1,
     brand: "ЩЕБЕНЬ И ПЕСОК",
     caption: "Домстрой — прямые поставки с карьера",
     image: HERO_IMAGES[1],
@@ -86,6 +89,7 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 3,
+    mediaSlot: 2,
     brand: "ТЕХНОНИКОЛЬ",
     caption: "Материалы для кровли и изоляции",
     image: HERO_IMAGES[2],
@@ -94,6 +98,7 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 4,
+    mediaSlot: 3,
     brand: "Artella",
     caption: "Смесители для кухни и ванной",
     image: HERO_IMAGES[3],
@@ -101,7 +106,7 @@ const HERO_SLIDES: HeroSlide[] = [
     highlights: [],
     imageContainsText: true,
     ctaLabel: "О бренде Artella",
-    mobileBrandLogo: "/brands/artella/logo.png",
+    mobileImage: HERO_MOBILE_IMAGES[3],
   },
 ];
 
@@ -416,10 +421,12 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
   popularCategories: LinkItem[]; winterCategories: LinkItem[]; heroHrefs: string[]; gifts: MoyskladAssortmentItem[];
 }) {
   const [callbackOpen, setCallbackOpen] = useState(false);
-  const heroSlides = useMemo(() => HERO_SLIDES.map((slide, index) => {
-    const override = homeMedia.find(item => item.type === "HERO" && item.sortOrder === index);
+  const heroSlides = useMemo(() => HERO_DISPLAY_ORDER.map(slot => {
+    const slide = HERO_SLIDES[slot];
+    const override = homeMedia.find(item => item.type === "HERO" && item.sortOrder === slot);
     const safeLink = override?.link?.startsWith("/") && !override.link.startsWith("//") && !/[\\\u0000-\u0020]/.test(override.link) ? override.link : null;
-    return { ...slide, image: override?.image || slide.image, href: safeLink || heroHrefs[index] || slide.href };
+    const image = override?.image || slide.image;
+    return { ...slide, image, mobileImage: override?.mobileImage || (image === slide.image ? slide.mobileImage : undefined), href: safeLink || heroHrefs[slot] || slide.href };
   }), [homeMedia, heroHrefs]);
   const sets = useMemo(() => SETS.map((set, index) => ({
     ...set, image: homeMedia.find(item => item.type === "LOOKBOOK" && item.sortOrder === index)?.image || set.image,

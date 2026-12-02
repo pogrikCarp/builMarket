@@ -177,6 +177,7 @@ model Banner {
   title     String
   subtitle  String?
   image     String?
+  mobileImage String?
   link      String?
   active    Boolean    @default(true)
   sortOrder Int        @default(0)

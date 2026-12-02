@@ -7,10 +7,14 @@ export type DefaultMedia = {
   sortOrder: number;
   title: string;
   image: string;
+  mobileImage?: string;
 };
 
 // These originals live in Git. Admin uploads only override a slot, never its original.
 export const HERO_IMAGES = ["/banner4.png", "/main3.png", "/car2.png", "/brands/artella/banner-v2.png"];
+// Display order is independent of the persistent admin slots, preserving uploads.
+export const HERO_DISPLAY_ORDER = [0, 3, 1, 2];
+export const HERO_MOBILE_IMAGES: Readonly<Record<number, string | undefined>> = { 3: "/brands/artella/mobile-campaign.png" };
 
 export const CERTIFICATES = [
   { id: 1, title: "Сертификат соответствия", image: "/sertificat/sert1.png" },
@@ -22,7 +26,7 @@ export const CERTIFICATES = [
 ];
 
 export const DEFAULT_MEDIA: DefaultMedia[] = [
-  ...HERO_IMAGES.map((image, sortOrder) => ({ type: "HERO" as const, sortOrder, title: sortOrder === 3 ? "Главный баннер 4 — Artella" : `Главный баннер ${sortOrder + 1}`, image })),
+  ...HERO_DISPLAY_ORDER.map((sortOrder, index) => ({ type: "HERO" as const, sortOrder, title: `Главный баннер ${index + 1} — ${["Электроинструменты", "Щебень и песок", "Технониколь", "Artella"][sortOrder]}`, image: HERO_IMAGES[sortOrder], mobileImage: HERO_MOBILE_IMAGES[sortOrder] })),
   ...LOOKBOOKS.map((item, sortOrder) => ({ type: "LOOKBOOK" as const, sortOrder, title: item.title, image: item.image })),
   ...CERTIFICATES.map((item, sortOrder) => ({ type: "CERTIFICATE" as const, sortOrder, title: item.title, image: item.image })),
   ...BRANDS.flatMap(item => item.legacyBannerSlot == null ? [] : [{ type: "BRAND" as const, sortOrder: item.legacyBannerSlot, title: item.name, image: item.logo }]),

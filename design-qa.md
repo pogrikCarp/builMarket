@@ -109,3 +109,27 @@ Only the built-in Artella hero slide below 768 px is recomposed: readable HTML c
 Visual checks at 320, 390, 430, 767, 768 and 1440 px: no document overflow; mobile slide height remains 252 px plus 44 px controls; mobile-only copy is hidden from 768 px upward. The mobile CTA opens the existing Artella page. Evidence: `artella-responsive-mobile-390.png`, `artella-responsive-430.png`, `artella-responsive-767.png`, `artella-responsive-768.png`, `artella-responsive-1440.png`. Source-audit results are saved in `artella-source-audit.json` and `catalog-source-audit.json` in the evidence directory above.
 
 Final checks: full ESLint and production build pass. The existing authenticated brand-publication integration script passes against the local production server, including Artella banner replacement/reset, brand editing, publication and SEO. Its catalog before/after hash is unchanged (723 local products). No migrations or catalog, order or payment code changes.
+
+## Artella second slide and mobile campaign — 2026-12-02
+
+Visible hero order is now tools, Artella, gravel/sand, roofing. Persistent banner slot IDs remain unchanged (0, 3, 1, 2 in display order), preserving every existing uploaded image and link. The desktop Artella asset is unchanged.
+
+New mobile promotional artwork: `public/brands/artella/mobile-campaign.png` (1774 × 887), generated with built-in ImageGen from the existing Artella banner. The full-width mobile composition has a large ARTELLA wordmark and three faucets; its caption and brand-page CTA sit in a separate footer. This artwork is a marketing asset and does not create or replace catalog products or their photographs.
+
+The existing Banner model gains one nullable `mobileImage` field. The additive migration preserves existing records and is compatible with the previous application during deployment. All four hero slots expose independent desktop/mobile uploads and resets, previews and size guidance in `/admin/banners`; the editor uses the visible carousel order. Replacing or resetting one image preserves the other image and destination. Without a mobile override, Artella uses its protected mobile original when the desktop original is selected; other uploads reuse the desktop artwork until a separate mobile version is provided.
+
+Validation: full ESLint, TypeScript and production build pass; migration applied successfully to the local database. The authenticated integration script checks visible order, legacy slot/image/link bindings, independent mobile replacement/reset, safe image paths, administrator authorization and unchanged catalog data. In the actual production-build UI, a temporary local admin uploaded a PNG for mobile and a JPEG for desktop, saved both, reset desktop while retaining mobile, then reset mobile; both protected originals returned. A storefront read confirmed the uploaded file reached the correct slide. All local UI accounts, fixture banners and upload files were removed. A dev-only request interrupted during hot reload was retested successfully against the production build.
+
+Browser checks at 320, 390, 430, 768 and 1440 px confirm Artella is second, the mobile/desktop images switch at 768 px, the brand destination is preserved and there is no horizontal overflow. Evidence: `artella-campaign-admin.png`, `artella-campaign-prod-390.png`, `artella-campaign-prod-430.png`, `artella-campaign-prod-1440.png` in the evidence directory above.
+
+Final ImageGen prompt (built-in tool, no CLI/API fallback):
+
+```text
++Use case: compositing.
+Asset type: premium ARTELLA mobile website campaign banner, landscape 2:1, 1536 × 768.
+Input: the attached navy ARTELLA banner is the brand and faucet reference. Recompose it into one striking photographic campaign visual for a phone carousel.
+Primary request: very large, crisp uppercase "ARTELLA" across the upper part of the image. This is the dominant typographic element, elegant geometric lettering inspired by the original wordmark, white with generous spacing. Below it, show three beautiful faucets selected from the supplied image: the curved beige/chrome kitchen model, the angular matte-black basin model, and the curved brushed-gold kitchen model. Preserve their recognizable silhouettes, finishes and components. Create a premium editorial arrangement on pale stone plinths in a deep midnight-navy architectural studio. Sophisticated soft directional light, vivid metal highlights, warm stone, subtle water reflections, beautiful depth; polished and expressive, with larger product closeups rather than tiny catalog cards.
+Composition: protect all important lettering and faucet silhouettes inside the central 74% of the width and central 82% of the height, so the image still looks complete when its sides are cropped on narrow phones. Keep the ARTELLA wordmark near the top within that safe zone, then the faucets below, avoiding any overlaps with the text. Balanced wide composition, expensive contemporary bathroom/kitchen campaign aesthetic. It must remain readable at only 320px wide.
+Text: ONLY "ARTELLA", spelled A R T E L L A. No other words or numbers.
+Constraints: no product cards, no technical badges, no prices, no buttons, no sale claims, no people, no added product types, no watermark. Do not copy the paragraph or small card captions. This is promotional artwork based on the existing brand banner, not new catalog product photography.
+```

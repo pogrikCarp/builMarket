@@ -11,14 +11,15 @@ type Banner = {
   title: string;
   subtitle: string | null;
   image: string | null;
+  mobileImage: string | null;
   link: string | null;
   active: boolean;
   sortOrder: number;
 };
 
-type Slot = { type: MediaType; sortOrder: number; title: string; image?: string };
+type Slot = { type: MediaType; sortOrder: number; title: string; image?: string; mobileImage?: string };
 const SECTIONS: { type: MediaType; title: string; description: string }[] = [
-  { type: "HERO", title: "Главный баннер", description: "Четыре слайда главного баннера, слева направо. Загруженное изображение показывается целиком на любом экране, без стандартных надписей поверх него. Рекомендуем 1920×720 px; текст и логотипы держите внутри изображения." },
+  { type: "HERO", title: "Главный баннер", description: "Слайды показаны в порядке карусели: электроинструменты, Artella, щебень и песок, Технониколь. Для компьютера рекомендуем 1920×720 px, для телефона — 1600×800 px (2:1). В мобильном Artella держите логотип и товары в центральных 74% ширины: края могут немного обрезаться. Если отдельной мобильной версии нет, используется основное изображение." },
   { type: "LOOKBOOK", title: "Карточки наборов", description: "Четыре карточки наборов на главной странице." },
   { type: "CERTIFICATE", title: "Сертификаты", description: "Сертификаты на главной и странице сертификатов." },
 ];
@@ -70,9 +71,9 @@ export function BannersManager() {
     return next;
   });
 
-  const saveImage = async (slot: Slot, file: File) => {
+  const saveImage = async (slot: Slot, file: File, target: "image" | "mobileImage" = "image") => {
     if (savingKey) return;
-    const key = `${slot.type}-${slot.sortOrder}`;
+    const key = `${slot.type}-${slot.sortOrder}${target === "mobileImage" ? "-mobile" : ""}`;
     setSavingKey(key);
     setError(null);
     setNotice(null);
@@ -86,7 +87,8 @@ export function BannersManager() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type: slot.type, title: existing?.title || slot.title,
-          subtitle: existing?.subtitle, image: upload.url, link: existing?.link,
+          subtitle: existing?.subtitle, image: target === "image" ? upload.url : existing?.image ?? null,
+          mobileImage: target === "mobileImage" ? upload.url : existing?.mobileImage, link: existing?.link,
           active: true, sortOrder: slot.sortOrder, startsAt: null, endsAt: null,
         }),
       }));
@@ -147,14 +149,33 @@ export function BannersManager() {
     finally { setSavingKey(null); }
   };
 
+  const resetImage = async (slot: Slot, target: "image" | "mobileImage") => {
+    const existing = findBanner(slot);
+    if (!existing || savingKey) return;
+    const key = `${slot.type}-${slot.sortOrder}${target === "mobileImage" ? "-mobile" : ""}`;
+    setSavingKey(key); setError(null); setNotice(null);
+    try {
+      const data = await readResponse(await fetch(`/api/admin/banners/${existing.id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [target]: null }),
+      }));
+      setBanners(current => [data.banner, ...current.filter(item => item.id !== data.banner.id)]);
+      clearPending(key);
+      setNotice(target === "mobileImage" ? "Мобильное изображение по умолчанию возвращено. Основное изображение и ссылка сохранены." : "Основное изображение по умолчанию возвращено. Мобильное изображение и ссылка сохранены.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Ошибка сброса изображения"); }
+    finally { setSavingKey(null); }
+  };
+
   const renderSlot = (slot: Slot) => {
     const banner = findBanner(slot);
     const key = `${slot.type}-${slot.sortOrder}`;
     const hasOverride = Boolean(banner?.image && banner.image !== slot.image);
     const image = banner?.active && banner.image ? banner.image : slot.image;
+    const mobileKey = `${key}-mobile`;
+    const mobileImage = (banner?.active && banner.mobileImage) || (!hasOverride && slot.mobileImage) || image;
     return (
       <div key={key} className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
         <p className="text-sm font-semibold text-slate-900">{slot.title}</p>
+        {slot.type === "HERO" && <p className="text-xs font-semibold text-slate-600">Основное изображение · компьютер</p>}
         <label className="group relative flex h-40 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-white transition hover:border-amber-400">
           {image && <img key={image} src={image} alt={slot.title} className="h-full w-full object-contain" onError={(event) => {
             if (slot.image && event.currentTarget.getAttribute("src") !== slot.image) event.currentTarget.src = slot.image;
@@ -186,10 +207,28 @@ export function BannersManager() {
         {slot.image && <div className="space-y-2 border-t border-slate-200 pt-3">
           <p className="text-xs font-semibold text-slate-600">По умолчанию</p>
           <img src={slot.image} alt={`По умолчанию: ${slot.title}`} className="h-20 w-full rounded-lg bg-white object-contain" />
-          <button type="button" disabled={!banner || savingKey !== null} onClick={() => banner && remove(banner)}
+          <button type="button" disabled={!banner || savingKey !== null} onClick={() => banner && (slot.type === "HERO" ? resetImage(slot, "image") : remove(banner))}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-amber-500 disabled:cursor-not-allowed disabled:opacity-40">
             Вернуть по умолчанию
           </button>
+        </div>}
+        {slot.type === "HERO" && <div className="space-y-2 border-t border-slate-200 pt-3">
+          <p className="text-xs font-semibold text-slate-700">Изображение для телефона</p>
+          <p className="text-xs text-slate-500">1600×800 px · JPG, PNG, WEBP или GIF, до 8 МБ. Меняется отдельно от компьютерной версии.</p>
+          <label className="relative flex h-32 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-white hover:border-amber-400">
+            {mobileImage && <img src={mobileImage} alt={`Мобильная версия: ${slot.title}`} className="h-full w-full object-contain" />}
+            <span className="absolute inset-x-0 bottom-0 bg-black/60 px-2 py-2 text-center text-xs font-semibold text-white">Выбрать для телефона</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" disabled={savingKey !== null} aria-label={`Выбрать мобильное изображение: ${slot.title}`} onChange={event => {
+              const file = event.target.files?.[0];
+              if (file) setPendingFiles(current => ({ ...current, [mobileKey]: file }));
+              event.target.value = "";
+            }} />
+          </label>
+          {pendingFiles[mobileKey] && <p className="break-all text-xs text-slate-700">Выбрано: {pendingFiles[mobileKey].name}</p>}
+          <button type="button" disabled={!pendingFiles[mobileKey] || savingKey !== null} onClick={() => pendingFiles[mobileKey] && saveImage(slot, pendingFiles[mobileKey], "mobileImage")} className="w-full rounded-lg bg-amber-500 px-3 py-2 text-xs font-semibold text-white disabled:bg-slate-200 disabled:text-slate-400">{savingKey === mobileKey ? "Сохранение..." : "Сохранить мобильное изображение"}</button>
+          <p className="text-xs text-slate-500">{banner?.mobileImage ? "Сохранена отдельная мобильная версия" : !hasOverride && slot.mobileImage ? "Используется мобильное изображение по умолчанию" : "Используется основное изображение"}</p>
+          {slot.mobileImage && <img src={slot.mobileImage} alt={`Мобильное по умолчанию: ${slot.title}`} className="h-20 w-full rounded-lg bg-white object-contain" />}
+          <button type="button" disabled={!banner?.mobileImage || savingKey !== null} onClick={() => void resetImage(slot, "mobileImage")} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40">Вернуть мобильное по умолчанию</button>
         </div>}
         {!slot.image && banner && <button type="button" disabled={savingKey !== null} onClick={() => remove(banner)} className="text-xs font-semibold text-red-600 disabled:opacity-40">Удалить</button>}
       </div>
