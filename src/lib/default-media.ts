@@ -10,7 +10,7 @@ export type DefaultMedia = {
 };
 
 // These originals live in Git. Admin uploads only override a slot, never its original.
-export const HERO_IMAGES = ["/banner4.png", "/main3.png", "/car2.png", "/brands/artella/banner.png"];
+export const HERO_IMAGES = ["/banner4.png", "/main3.png", "/car2.png", "/brands/artella/banner-v2.png"];
 
 export const CERTIFICATES = [
   { id: 1, title: "Сертификат соответствия", image: "/sertificat/sert1.png" },

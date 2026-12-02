@@ -56,7 +56,7 @@ try {
   content = (await (await request("/api/admin/banners")).json()).banners;
   assert.equal(content.find(banner => banner.id === artellaBannerId).link, "/catalog?q=Artella", "Admin can edit its destination");
   assert.equal((await request(`/api/admin/banners/${artellaBannerId}`, "DELETE")).status, 200);
-  assert((await html("/")).includes("%2Fbrands%2Fartella%2Fbanner.png"), "Reset must restore the protected Artella banner");
+  assert((await html("/")).includes("%2Fbrands%2Fartella%2Fbanner-v2.png"), "Reset must restore the protected Artella banner");
   for (const [path, method, body] of [["/api/admin/brands", "GET"], ["/api/admin/brands", "POST", payload], [`/api/admin/brands/${slug}`, "PUT", payload]]) {
     const result = await fetch(`${base}${path}`, { method, ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
     assert.equal(result.status, 403, `${method} must require admin`);

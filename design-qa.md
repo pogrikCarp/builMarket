@@ -78,3 +78,22 @@ The existing constructor exposes Artella's logo, description, categories, benefi
 Validation: full ESLint, TypeScript and production build pass. `check-brand-publication.mjs` verifies an actual authenticated local Artella logo/description edit, publication, sitemap, banner image/link replacement/reset, and that a legacy logo at slot 5 is neither consumed by Artella nor treated as its default. All 723 local catalog products and folders remain byte-for-byte unchanged. Browser checks at 390 and 1440 CSS px confirm the artwork is contained and CTA opens the brand page. The production database already contains 27 matching Artella products; local test data has none, so live product population is verified after deployment.
 
 Logo provenance: built-in ImageGen, user-provided banner as edit target. Output copied from generated_images into `public/brands/artella/logo.png`; transparent dark-navy wordmark for light brand cards. Final prompt: "Edit target: the attached ARTELLA faucet advertisement. Produce ONLY its original top-left ARTELLA brand wordmark as a clean isolated horizontal logo asset, exact text ARTELLA in the same thin widely spaced uppercase sans-serif, with smaller subtitle SANITARY SOLUTIONS below it. Reproduce the wordmark faithfully with no redesign. Change the lettering color from white to the advertisement's dark navy (#14213f) so it is readable on a white website brand card. Remove all background, faucets, Russian copy, badges and other elements. Genuine transparent alpha background. Tight, balanced horizontal crop with modest transparent padding; landscape approx 4:1. This is a logo extraction, not a new advertising design."
+
+## Artella banner cleanup — 2026-12-02
+
+The newer user-supplied root `Artella.jpg` (1280 × 480) was edited using built-in ImageGen. Final output: `public/brands/artella/banner-v2.png` (2048 × 768). The three outlined badges were removed; the navy composition, logo, main copy and five faucet cards are retained. The source and earlier banner are preserved. A new asset URL avoids reusing cached versions. Full-width artwork now declares its actual responsive width to the image optimizer, while split-layout slides keep their previous size selection. The brand destination and existing administrator override/reset flow remain unchanged.
+
+Validation: full ESLint and production build pass; existing authenticated local brand-publication checks pass, including banner replacement/reset. Browser checks confirm the new asset loads, uses contain without clipping, has no horizontal overflow at 390 px, and the CTA opens `/brands/artella`. Desktop requests a 1920 px image candidate instead of the prior smaller candidate. Evidence: `artella-clean-desktop.png` and `artella-clean-mobile.png` in the evidence directory above.
+
+Generation prompt (built-in tool, no CLI/API fallback):
+
+```text
++Use case: precise-object-edit.
+Asset type: existing ARTELLA website hero banner, landscape 8:3.
+Input image: the attached Artella.jpg is the edit target, preserve its full existing composition.
+Primary request: create a clean high-resolution 2560×960 version of this exact banner. Remove ONLY the three small outlined pill badges in the lower left reading "SUS 304", "5 ЦВЕТОВ", and "НОВЫЕ", reconstructing the continuous dark navy gradient behind them. Enhance clarity and resolve compression artifacts in the existing five faucet photos and lettering without changing the product shapes, finishes, or framing.
+Invariants: retain the same navy background, logo placement and typography, all five staggered product photo cards, their captions, the small pale blue horizontal rule, all margins, relative positions, and bottom-right dotted pattern. Do not crop or add objects. Keep the existing headline and descriptive paragraph exactly unchanged, including "SUS 304" inside the descriptive paragraph; remove only the badge with that label.
+Text to preserve verbatim: "ARTELLA", "SANITARY SOLUTIONS", "Смесители для кухни", "и ванной", "Нержавеющая сталь SUS 304 · немецкая инженерия", "Кухонные с краном для питьевой воды".
+Product card captions left to right: "Кухонный" / "бежевый · хром"; "Кухонный" / "чёрный"; "Для раковины" / "чёрный"; "Для раковины" / "графит"; "Кухонный" / "золото".
+Avoid: redesign, new buttons, additional text, watermarks, extra badges, altered logo, oversharpening halos, different faucet models.
+```
