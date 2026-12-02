@@ -1,62 +1,67 @@
-# Mobile catalog interface QA
+# Mobile storefront QA — 2026-12-02
 
-Date: 2026-10-29 (Europe/Moscow).
+Scope: adapt the existing storefront below 768 CSS px. Keep existing desktop composition, banner assets, catalog/data readers, product routes, cart/favorites, payments and Telegram delivery.
 
-## Scope and visual target
+## Visual target and evidence
 
-Only the catalog interface below 768 CSS px changes. The desktop catalog is copied from commit `869e7b0` without behavior or markup changes; only its component and exported type names differ. Product detail pages, the shared header, other pages, database records, API routes, synchronization, and catalog fetch functions are outside the change.
+Source: `C:/Users/user/Downloads/Мобильный магазин ДомСтрой_ товары и акции.png` (887 × 1774 px). This is a layout reference, not a literal screen to clone. The user explicitly requested existing images and real inventory instead of the reference merchandise, prices, address and ratings.
 
-Reference: the user-provided Petrovich catalog-menu screenshot and `https://petrovich.ru/`. The reference supplies the category/subcategory hierarchy and separation of category browsing from product results. DomStroy branding and existing product cards are retained.
+Evidence directory: `C:/Users/user/.codex/visualizations/2026/10/28/01a182dd-b0fa-7b42-a82b-5aa02569966f/`.
 
-The reference website served its desktop interface at a 390 px viewport, including after a reload. Its actual phone-specific interface could not be captured in this browser. This is a phone adaptation of the supplied hierarchy; pixel fidelity to Petrovich's phone interface is not claimed.
+- `mobile-before.png`: live storefront before changes.
+- `mobile-after-390.png`: built app at 390 × 844 CSS px, home, first slide, cookie notice already dismissed.
+- `mobile-after-full.png`: full-page capture of the same state.
+- `mobile-reference-comparison.png`: reference and implementation in one comparison image. Reference device chrome cropped to 774 × 1672 px and normalized to 390 px wide; implementation normalized to the same width. Browser capture rounds CSS dimensions and excludes scrollbars. This compares composition rather than asserting pixel equivalence.
+- `mobile-qa-320.png`, `mobile-qa-430.png`, `mobile-qa-768.png`, `mobile-qa-1440.png`: breakpoint evidence.
+- `desktop-before.png`, `desktop-after.png` and their `-top.png` crops: original and revised desktop at 1440 × 1000 CSS px. Captures contain normal sticky-header/focus/animation differences; desktop layout rules and original asset paths remain intact.
 
-## Evidence
+The full comparison and focused first-screen/product-rail views were inspected. Local data contains only three of the six populated live category groups and no active promotions. Empty promotion state is therefore tested locally; live data is checked after deployment.
 
-Screenshot directory: `C:/Users/user/.codex/visualizations/2026/10/28/01a182dd-b0fa-7b42-a82b-5aa02569966f/`.
+## Comparison history and fixes
 
-- Source visual truth: `catalog-reference-desktop.png`, 1440 × 900 pixels, requested CSS viewport 1440 × 900.
-- Initial mobile catalog: `catalog-before-mobile.png`.
-- Mobile implementation: `catalog-mobile-final-local.png`, 390 × 845 pixels, requested CSS viewport 390 × 844. The one-pixel height difference is browser capture rounding; no image rescaling was used.
-- Preserved desktop: `catalog-desktop-preserved.png`, 1426 × 891 pixels in the browser capture, requested CSS viewport 1440 × 900. The viewport content width was approximately 1426 CSS px with its scrollbar; this capture is used for layout preservation, not pixel matching to the external reference.
-- Clean production-build phone view: `catalog-mobile-production.png`, 390 × 845 pixels for a requested 390 × 844 CSS viewport.
-- Production-build phone filters: `catalog-mobile-filter-production.png`, 376 × 814 pixels at the browser's captured content scale; dialog bounds were separately checked against the CSS viewport.
-- Live deployment verification is performed separately after this pre-deployment design check.
+1. Initial compact layout still wrapped the first banner headline into four short lines. Added a concise mobile headline while preserving the original desktop heading. Re-captured at 320 and 390 px.
+2. Initial category-thumbnail lookup passed an ID to the existing reader that expects a folder URL. Corrected the caller to use the actual folder metadata URL. Re-capture and DOM checks confirm all displayed thumbnails load and belong to the linked categories.
+3. Brand header action was too close to its heading. Applied mobile-only space-between alignment. Reduced excess newsletter section margins.
+4. Kept the existing search-suggestion overlay accessible through the search icon alongside the direct search form. Verified real Edon suggestions in the final production build.
 
-The reference and implementation full views were opened together for structural comparison. Category labels differ because the real DomStroy categories are preserved. A focused crop was unnecessary: the phone full view clearly shows the search, category rows, touch targets, and viewport edges.
+## Required visual checks
 
-## Comparison history
+- Typography: existing font retained. Mobile section headings 20–21 px, product titles two lines, input text 16 px. Actual phone sizing is deliberately more readable than the extremely dense reference rendering.
+- Layout: 16 px page gutters, 26 px section gaps, 296 px carousel including controls (252 px artwork), three category tiles per row, two benefit tiles per row, approximately two purchasable product cards visible in a horizontal rail. Navigation and chat have separate bottom clearances.
+- Palette: warm white #f7f6f0, white cards, green #285b45, yellow #f5b83f. Existing season image and theme logic retained.
+- Images: existing banner/brand/set photographs preserved. Category thumbnails are from actual products read through the existing catalog API helper. Product photos use contain; no invented product imagery, prices, ratings, stock claims or store contacts.
+- Content: real categories/brands/product IDs, existing promotion prices and quantities. Existing out-of-stock behavior and inactive campaign button logic retained.
+- Accessibility: named navigation/search controls, active page state, visible focus, native form submit, existing reduced-motion and manual carousel controls. Chat still has close/Escape and focus behavior; its mobile frame follows visualViewport when a keyboard opens.
 
-1. The initial implementation applied the reference structure to both widths. Following the user's scope clarification, desktop was restored to its original implementation and all new navigation and filter presentation was isolated below 768 px.
-2. Small secondary navigation text was darkened, and phone back/close actions were enlarged to 44 px. The resulting phone layout was captured again; category names wrap without clipping.
-3. Boundary checks confirmed that only one catalog implementation is mounted. A phone filter dialog unmounts and restores body scrolling when switching to desktop width.
+## Functional verification
 
-## Findings
+- Final production build opened in the Codex in-app browser, http://localhost:3001.
+- Direct search for шуруповерт opens the existing mobile catalog and actual results.
+- Search-suggestion icon opens the existing overlay; Edon returns real products/prices.
+- Category tile opens the proper instrument category and subcategories.
+- Product detail route and category breadcrumbs remain present.
+- Home product added to cart and favorites; persistent counts update in bottom navigation. Favorites shows the chosen item; basket shows the same item and 190 ₽ total. No checkout/payment performed.
+- Product rail next control scrolls the rail; equal card widths confirmed.
+- Chat opens/closes at 320 px without clipping the composer. The local bot is intentionally not configured; no test customer message sent.
+- 320 and 430 px: mobile nav shown, old photographic benefit block hidden, carousel height 296 px; document scrollWidth equals clientWidth.
+- 768 and 1440 px: mobile nav/search form hidden, original desktop benefits and search shown, original desktop carousel sizing (440/562 px).
+- Browser console: no errors on the inspected production flow.
+- TypeScript, full ESLint and production build pass.
+- No database migrations or catalog/order/payment logic changes.
 
-No remaining actionable P0/P1/P2 findings were found. The clean production build was inspected in a fresh browser tab with no browser console errors. Desktop remained the original implementation, while the phone hierarchy and native filter dialog worked as intended.
+## Accepted differences and limits
 
-## Verification
+The reference uses fictional sample merchandise and compresses a full homepage into one phone frame. The implementation uses real store content and readable touch layouts; it does not copy fictional ratings, unavailable categories or contact details. All original image files are preserved as requested. Physical iOS/Android keyboard behavior was not device-tested; visualViewport sizing is implemented and desktop emulation checks pass.
 
-- Widths 320, 390, 430, and 767 px: new phone interface; no content overflow beyond the main container.
-- Widths 768, 1024, and 1440 px: original desktop interface; original heading, rounded frame, sidebar tree, filters, and product list retained.
-- Category → subcategory → product results; return to all categories; all products; empty promotions.
-- Price range, in-stock filter, sorting, applying/clearing filters, empty results, and global search by product code.
-- Product detail → browser Back restores category, price range, stock filter, and sorting on a clean page load.
-- The mobile all-products view is represented by `view=products`, preserving the list when returning from a product. This is a presentation parameter; database query options are unchanged.
-- Native dialog closes with its close button, result button, and Escape; body scrolling is restored.
-- Clean production build: category selection, stock filtering (9 → 6 products), filter reset, code search (one result), cart add/remove, favorite add/remove, product/back, and pagination (items 51–100) passed. Switching at 768 px retained the old desktop frame and unmounted phone controls; switching back retained page 2.
-- `npm run lint` and `npm run build` passed.
-- Catalog fetch functions were compared verbatim against `869e7b0` in both implementations and match.
-- Full local product/category data hash before and after UI checks: `81b85160dc1d236838344da1d4a996efa28c347e83f0a60d782c1771e8d47819` (723 products, 56 folders), unchanged.
+## Checklist
 
-## Open questions and follow-up
+- [x] Mobile search, compact campaign and carousel.
+- [x] Real category photos and product links.
+- [x] Compact benefits, product/brand/set rails.
+- [x] Bottom navigation and chat clearance.
+- [x] Responsive boundary and desktop preservation.
+- [x] Production build and interaction checks.
 
-The external reference's actual phone UI remains an unverified reference state. No database or product content edits are needed for this interface change.
-
-## Implementation checklist
-
-- [x] Isolate new interface to phones.
-- [x] Preserve desktop and catalog requests.
-- [x] Verify navigation, filtering, and responsive boundaries.
-- [x] Verify final production build and browser console.
+No remaining actionable P0/P1/P2 findings.
 
 final result: passed

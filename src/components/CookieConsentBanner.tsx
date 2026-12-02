@@ -21,7 +21,7 @@ export default function CookieConsentBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[100] px-4 pb-4 sm:px-6 sm:pb-6">
+    <div className="cookie-consent fixed inset-x-0 bottom-0 z-[100] px-4 pb-4 sm:px-6 sm:pb-6">
       <div className="mx-auto max-w-5xl overflow-hidden rounded-[28px] border border-amber-200/70 bg-white/95 shadow-[0_24px_80px_rgba(23,16,8,0.22)] backdrop-blur-xl">
         <div className="flex flex-col gap-5 p-5 lg:flex-row lg:items-center lg:justify-between lg:p-6">
           <div className="max-w-4xl flex-1">

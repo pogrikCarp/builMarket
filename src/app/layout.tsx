@@ -8,6 +8,7 @@ import JsonLd from "@/components/JsonLd";
 import YandexMetrika, { YANDEX_METRIKA_SCRIPT } from "@/components/YandexMetrika";
 import { SITE_NAME, SITE_URL, buildLocalBusinessJsonLd, buildWebsiteJsonLd } from "@/lib/seo";
 import "./globals.css";
+import "./mobile-storefront.css";
 
 const inter = Inter({
   variable: "--font-inter",

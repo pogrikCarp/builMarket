@@ -46,6 +46,21 @@ export default function ChatWidget({ preview = false }: { preview?: boolean }) {
   useEffect(() => { if (stream.current) stream.current.scrollTop = stream.current.scrollHeight; }, [lastMessage, open]);
   useEffect(() => { if (open && !preview) panel.current?.querySelector<HTMLButtonElement>("button")?.focus(); }, [open, preview]);
 
+  // Keep the mobile composer inside the visible area when the keyboard opens.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!open || preview || !viewport) return;
+    const resize = () => {
+      panel.current?.style.setProperty("--chat-viewport-height", `${viewport.height}px`);
+      panel.current?.style.setProperty("--chat-viewport-top", `${viewport.offsetTop}px`);
+      panel.current?.setAttribute("data-keyboard", String(window.innerHeight - viewport.height > 150));
+    };
+    resize();
+    viewport.addEventListener("resize", resize);
+    viewport.addEventListener("scroll", resize);
+    return () => { viewport.removeEventListener("resize", resize); viewport.removeEventListener("scroll", resize); };
+  }, [open, preview]);
+
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!ready || !text.trim() || !consent || pending || preview) return;
@@ -63,7 +78,7 @@ export default function ChatWidget({ preview = false }: { preview?: boolean }) {
 
   function close() { setOpen(false); trigger.current?.focus(); }
 
-  return <div className={preview ? "relative" : "fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-[90]"}>
+  return <div className={preview ? "relative" : "store-chat fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-[90]"}>
     {open && <div ref={panel} role={preview ? "region" : "dialog"} aria-labelledby={`${id}-title`} onKeyDown={event => {
       if (preview) return;
       if (event.key === "Escape") close();

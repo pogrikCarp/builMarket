@@ -16,11 +16,11 @@ export default function ProductOfferCard({ item, oldPrice, discount, endsAt }: {
   const image = getItemGalleryThumbnailUrls(item)[0];
   const price = item.salePrices?.[0]?.value;
   const showOld = price != null && price > 0 && oldPrice != null && oldPrice > price;
-  return <article className="relative flex h-full min-w-0 flex-col rounded-2xl border border-stone-200 bg-white p-3 sm:p-4">
+  return <article className="product-offer relative flex h-full min-w-0 flex-col rounded-2xl border border-stone-200 bg-white p-3 sm:p-4">
     <ProductFavoriteToggle item={item} imageUrl={image ?? null} size="sm" className="absolute right-3 top-3 z-10" />
     {showOld && discount != null && discount > 0 && <span className="absolute left-3 top-3 z-10 rounded-md bg-amber-500 px-2 py-1 text-xs font-bold">−{discount}%</span>}
     <Link href={`/catalog/${item.id}`} prefetch={false} className="min-w-0" title={item.name}>
-      <div className="flex h-40 items-center justify-center sm:h-44">
+      <div className="product-offer__image flex h-40 items-center justify-center sm:h-44">
         {image ? <Image src={image} alt={item.name} width={240} height={176} className="h-full w-full object-contain" unoptimized /> : <span className="text-sm text-slate-400">Фото готовится</span>}
       </div>
       <h3 className="mt-3 line-clamp-2 min-h-[2.8em] break-words text-sm font-medium leading-snug text-slate-900 hover:text-amber-700">{item.name}</h3>

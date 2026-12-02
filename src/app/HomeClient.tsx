@@ -15,6 +15,7 @@ import StoreVisitCard from "@/components/StoreVisitCard";
 import ProductRail from "@/components/promo/ProductRail";
 import HeroCarousel, { type HeroSlide } from "@/components/home/HeroCarousel";
 import ArrowIcon from "@/components/ArrowIcon";
+import MobileBenefits from "@/components/home/MobileBenefits";
 import NewsletterForm from "@/components/communications/NewsletterForm";
 import type { MoyskladAssortmentItem } from "@/lib/moysklad";
 import { CubeIcon, WrenchScrewdriverIcon, PaintBrushIcon, BoltIcon, BeakerIcon, HomeModernIcon } from "@heroicons/react/24/outline";
@@ -25,7 +26,7 @@ function formatPrice(value?: number | null) {
   return (value / 100).toLocaleString("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 0 });
 }
 
-type LinkItem = { label: string; href: string };
+type LinkItem = { label: string; href: string; image?: string | null };
 type HomeMedia = {
   id: string;
   type: "HERO" | "LOOKBOOK" | "CERTIFICATE" | "BRAND";
@@ -293,7 +294,7 @@ export const CatalogMegaMenu = ({ open, onClose }: { open: boolean; onClose: () 
 };
 
 const SectionTitle = ({ title, subtitle, className = "" }: { title: string; subtitle?: string; className?: string }) => (
-  <div className={`mb-8 ${className}`}>
+  <div className={`home-section-title mb-8 ${className}`}>
     <p className="text-sm uppercase tracking-[0.3em] text-amber-600">{subtitle ?? ""}</p>
     <h2 className="text-2xl font-semibold text-slate-900 lg:text-3xl">{title}</h2>
   </div>
@@ -437,7 +438,7 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
 
 
   return (
-    <div className="min-h-screen bg-[#f6f3ee] text-slate-900">
+    <div className="home-store min-h-screen bg-[#f6f3ee] text-slate-900">
       {callbackOpen && <CallbackModal onClose={() => setCallbackOpen(false)} />}
       <SiteHeader onRequestCallback={() => setCallbackOpen(true)} />
 
@@ -492,11 +493,11 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
         </div>
       </header>
 
-      <main className="space-y-12">
+      <main className="home-main space-y-12">
         <HeroCarousel slides={heroSlides} saleEndsAt={saleEndsAt} />
 
         {/* 5 карточек-ссылок под каруселью */}
-        <section className="section-surface py-8">
+        <section className="home-desktop-benefits section-surface py-8">
           <div className={CONTENT_CONTAINER}>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {[
@@ -553,27 +554,31 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
         </section>
 
 
-        {popularCategories.length > 0 && <section className="section-surface py-8">
+        {popularCategories.length > 0 && <section className="home-categories section-surface py-8">
           <div className={CONTENT_CONTAINER}>
-            <SectionTitle title="Всё для ваших планов" subtitle="популярные категории" />
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <SectionTitle title="Всё для ваших планов" subtitle="популярные категории" className="home-desktop-heading" />
+            <div className="home-mobile-heading"><h2>Категории товаров</h2><Link href="/catalog" prefetch={false}>Все категории <ArrowIcon /></Link></div>
+            <div className="home-category-grid grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {popularCategories.map((category, index) => {
                 const Icon = [CubeIcon, PaintBrushIcon, WrenchScrewdriverIcon, BeakerIcon, BoltIcon, HomeModernIcon][index % 6];
                 return <Link key={category.href} href={category.href} prefetch={false} className="group rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-amber-400">
-                  <Icon aria-hidden="true" className="mb-4 h-8 w-8 text-amber-600" /><span className="text-sm font-semibold leading-6">{category.label}</span>
+                  {category.image && <Image src={category.image} alt="" width={120} height={72} unoptimized className="home-category-photo" />}
+                  <Icon aria-hidden="true" className="mb-4 h-8 w-8 text-amber-600" /><span className="home-category-full-label text-sm font-semibold leading-6">{category.label}</span><span className="home-category-short-label">{category.label.startsWith("Краски") ? "Краски и лаки" : category.label.startsWith("Сантехника") ? "Сантехника" : category.label === "Электроинструмент" ? "Инструменты" : category.label === "Крепёж и метизы" ? "Крепёж" : category.label}</span>
                 </Link>;
               })}
             </div>
           </div>
         </section>}
 
-        <section className="section-surface py-10" id="offers">
+        <MobileBenefits />
+
+        <section className="home-offers section-surface py-10" id="offers">
           <div className={CONTENT_CONTAINER}>
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div className="home-section-head mb-6 flex flex-wrap items-end justify-between gap-4">
               <SectionTitle title="Предложения по акции" subtitle="выгодные покупки" className="mb-0" />
               <Link href="/promo" prefetch={false} className="text-sm font-semibold text-amber-700 hover:text-slate-900">Все акции <ArrowIcon /></Link>
             </div>
-            <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+            <div className="home-offers-layout grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
               <Link href="/promo?view=gifts" prefetch={false} className="winter-offer relative flex min-h-64 flex-col justify-end overflow-hidden rounded-3xl bg-[#edf2e8] p-7">
                 <Image src="/header-themes/new-year-light.webp" alt="Ёлочные украшения — новогодняя подборка подарков" fill sizes="(min-width: 1024px) 280px, 100vw" className="object-cover object-right-top" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#f7f8f2] via-[#f7f8f2]/90 to-transparent" />
@@ -584,15 +589,15 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
           </div>
         </section>
 
-        {gifts.length > 0 && <section className="section-surface py-10">
+        {gifts.length > 0 && <section className="home-gifts section-surface py-10">
           <div className={CONTENT_CONTAINER}>
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><SectionTitle title="Подарок мастеру" subtitle="новогодняя подборка" className="mb-0" /><Link href="/promo?view=gifts" prefetch={false} className="text-sm font-semibold text-[#286144]">Все идеи для подарков <ArrowIcon /></Link></div>
-            <div className="mb-5 flex flex-wrap gap-2">{[3000, 5000, 10000].map(budget => <Link key={budget} href={`/promo?view=gifts&budget=${budget}`} prefetch={false} className="rounded-full border border-stone-300 bg-white px-5 py-3 text-sm font-medium hover:border-[#286144]">До {budget.toLocaleString("ru-RU")} ₽</Link>)}</div>
+            <div className="home-section-head mb-5 flex flex-wrap items-end justify-between gap-4"><SectionTitle title="Подарок мастеру" subtitle="новогодняя подборка" className="mb-0" /><Link href="/promo?view=gifts" prefetch={false} className="text-sm font-semibold text-[#286144]">Все идеи для подарков <ArrowIcon /></Link></div>
+            <div className="home-gift-budgets mb-5 flex flex-wrap gap-2">{[3000, 5000, 10000].map(budget => <Link key={budget} href={`/promo?view=gifts&budget=${budget}`} prefetch={false} className="rounded-full border border-stone-300 bg-white px-5 py-3 text-sm font-medium hover:border-[#286144]">До {budget.toLocaleString("ru-RU")} ₽</Link>)}</div>
             <ProductRail items={gifts.map(item => ({ promoId: item.id, item, oldPrice: null, discount: null }))} label="Подарок мастеру" />
           </div>
         </section>}
 
-        {winterCategories.length > 0 && <section className="section-surface py-8">
+        {winterCategories.length > 0 && <section className="home-winter section-surface py-8">
           <div className={CONTENT_CONTAINER}>
             <div className="rounded-3xl border border-[#dce6da] bg-[#f2f6ef] p-6 sm:p-8">
               <p className="text-xs font-semibold uppercase tracking-widest text-[#286144]">Зима под контролем</p><h2 className="mt-3 text-2xl font-semibold text-[#244535]">Тепло, свет и порядок на участке</h2>
@@ -602,9 +607,9 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
           </div>
         </section>}
 
-        <section className="section-surface py-12">
+        <section className="home-sets section-surface py-12">
           <div className={CONTENT_CONTAINER}>
-            <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="home-section-head mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
               <SectionTitle title="Готовые наборы электроинструментов" subtitle="lookbooks" className="mb-0" />
               <Link
                 href="/lookbooks"
@@ -613,7 +618,7 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
                 Все наборы <ArrowIcon />
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className="home-set-grid grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {sets.map((set) => (
                 <Link
                   key={set.title}
@@ -642,7 +647,7 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
           </div>
         </section>
 
-        <section className="section-surface py-10">
+        <section className="home-company section-surface py-10">
           <div className={`${CONTENT_CONTAINER} grid gap-8 lg:grid-cols-[1.1fr_0.9fr]`}>
             <div>
               <p className="text-sm uppercase tracking-[0.4em] text-amber-600">о компании</p>
@@ -665,9 +670,9 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
           </div>
         </section>
 
-        <section className="section-surface py-12">
+        <section className="home-brands section-surface py-12">
           <div className={CONTENT_CONTAINER}>
-            <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="home-section-head mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
               <SectionTitle title="Бренды" subtitle="партнёры" className="mb-0" />
               <Link
                 href={BRAND_LINKS[0].href}
@@ -676,7 +681,7 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
                 Все бренды <ArrowIcon />
               </Link>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="home-brand-grid grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {brands.map((brand, idx) => {
                 const logo = (
                   <MediaImage
@@ -707,9 +712,9 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
           </div>
         </section>
 
-        <section className="relative w-full overflow-hidden bg-gradient-to-r from-[#fdf7ef] via-[#fffaf4] to-[#fdf7ef] py-12 sm:py-20">
+        <section className="home-certificates relative w-full overflow-hidden bg-gradient-to-r from-[#fdf7ef] via-[#fffaf4] to-[#fdf7ef] py-12 sm:py-20">
           <div className={`${CONTENT_CONTAINER} mb-4`}>
-            <div className="flex flex-col gap-4 text-start lg:flex-row lg:items-start lg:justify-between">
+            <div className="home-section-head flex flex-col gap-4 text-start lg:flex-row lg:items-start lg:justify-between">
               <SectionTitle title="Сертификаты и награды" subtitle="карусель" className="mb-0" />
               <Link href={BRAND_LINKS[1].href} className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-600 transition hover:text-slate-900 sm:tracking-[0.35em] lg:pt-5">
                 Все сертификаты <ArrowIcon />
@@ -721,9 +726,9 @@ export default function HomeClient({ brands, homeMedia, promoItems, setProducts,
           </div>
         </section>
 
-        <div className={CONTENT_CONTAINER}><NewsletterForm /></div>
+        <div className={`home-newsletter ${CONTENT_CONTAINER}`}><NewsletterForm /></div>
 
-        <section className="map-section">
+        <section className="home-map map-section">
           <div className={`${CONTENT_CONTAINER} flex flex-col gap-4 py-10`}>
             <SectionTitle title="Наш магазин ДомСтрой на карте" subtitle="как доехать" />
           </div>

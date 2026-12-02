@@ -82,7 +82,7 @@ export default function HeroCarousel({ slides, saleEndsAt }: { slides: HeroSlide
         <div className={styles.inner}>
           {!artwork && <div className={styles.copy}>
             <p className={styles.eyebrow}>{seasonal ? "ДомСтрой · время дарить" : "ДомСтрой · для ваших планов"}</p>
-            <h2>{seasonal ? <>Подарки для тех,<br />кто любит делать</> : headline}</h2>
+            <h2>{seasonal ? <><span className={styles.desktopTitle}>Подарки для тех,<br />кто любит делать</span><span className={styles.mobileTitle}>Подарки<br />для мастера</span></> : headline}</h2>
             <p className={styles.description}>{seasonal ? "Инструмент и готовые наборы — подарки с характером." : descriptions[index] ?? slide.caption}</p>
             <Link href={slide.href} prefetch={false} className={styles.cta}>{seasonal ? "Выбрать подарок" : "Смотреть в каталоге"}<ArrowIcon /></Link>
             {seasonal && <SaleDeadline endsAt={saleEndsAt} />}
